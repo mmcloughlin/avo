@@ -7,7 +7,7 @@
             },
             "metadata": {
                 "description": "XXH3 algorithm in Go",
-                "stars": 590
+                "stars": 589
             },
             "default_branch": "master",
             "version": "v1.0.0-rc1",
@@ -120,7 +120,7 @@
             },
             "metadata": {
                 "description": "Accelerate aggregated MD5 hashing performance up to 8x for AVX512 and 4x for AVX2. Useful for server applications that need to compute many MD5 sums in parallel.",
-                "stars": 216
+                "stars": 219
             },
             "default_branch": "master",
             "version": "30ad8af83f6868c2a30c615f3edf1a9366bf3f89",
@@ -145,7 +145,7 @@
             },
             "metadata": {
                 "description": "Pure Go implementation of BLAKE3 with AVX2 and SSE4.1 acceleration",
-                "stars": 497
+                "stars": 499
             },
             "default_branch": "master",
             "version": "25dba572f0e78ec108f0dd79c9c15288f542d7d9",
@@ -171,7 +171,7 @@
             },
             "metadata": {
                 "description": "Reed-Solomon Erasure Coding in Go",
-                "stars": 2097
+                "stars": 2100
             },
             "default_branch": "master",
             "version": "922778284547557265cff0f903ab5f4c27e40ae9",
@@ -230,7 +230,7 @@
             },
             "metadata": {
                 "description": "Optimized Go Compression Packages",
-                "stars": 5707
+                "stars": 5736
             },
             "default_branch": "master",
             "version": "v1.17.5",
@@ -489,7 +489,7 @@
             },
             "metadata": {
                 "description": "An alternative interface to Sia",
-                "stars": 56
+                "stars": 55
             },
             "default_branch": "master",
             "version": "dff56a80f83653cb14eeeb57ba6ba3c3e942c412",
@@ -532,7 +532,7 @@
             },
             "metadata": {
                 "description": "Go library providing algorithms optimized to leverage the characteristics of modern CPUs",
-                "stars": 929
+                "stars": 930
             },
             "default_branch": "main",
             "version": "2bf3fdd47b1cdbe8fe020f032caf14891e10a85f",
@@ -647,7 +647,7 @@
             "metadata": {
                 "description": "[mirror] Go supplementary cryptography libraries",
                 "homepage": "https://golang.org/x/crypto",
-                "stars": 3352
+                "stars": 3362
             },
             "default_branch": "master",
             "version": "v0.24.0",
@@ -674,7 +674,7 @@
             "metadata": {
                 "description": "filippo.io/edwards25519 — A safer, faster, and more powerful low-level edwards25519 Go implementation.",
                 "homepage": "https://filippo.io/edwards25519",
-                "stars": 189
+                "stars": 190
             },
             "default_branch": "main",
             "version": "v1.0.0-rc.1",
@@ -698,8 +698,8 @@
                 "name": "blake3"
             },
             "metadata": {
-                "description": "An AVX-512 accelerated implementation of the BLAKE3 cryptographic hash function",
-                "stars": 425
+                "description": "A SIMD-accelerated implementation of the BLAKE3 cryptographic hash function",
+                "stars": 429
             },
             "default_branch": "master",
             "version": "v1.1.7",
@@ -759,7 +759,7 @@
             "metadata": {
                 "description": "The Go programming language",
                 "homepage": "https://go.dev",
-                "stars": 139692
+                "stars": 140003
             },
             "default_branch": "master",
             "version": "go1.26.5",
@@ -832,7 +832,7 @@
             "metadata": {
                 "description": "CIRCL: Cloudflare Interoperable Reusable Cryptographic Library",
                 "homepage": "http://blog.cloudflare.com/introducing-circl",
-                "stars": 1733
+                "stars": 1755
             },
             "default_branch": "main",
             "version": "v1.1.0",
@@ -882,7 +882,7 @@
             },
             "metadata": {
                 "description": "Universal Utilities for Go",
-                "stars": 2051
+                "stars": 2052
             },
             "default_branch": "main",
             "version": "a5eedbe96960cf0f801cf970e89f511842daee75",
@@ -913,5 +913,5 @@
             ]
         }
     ],
-    "metadata_last_update": "2026-11-01T05:26:17.838820052Z"
+    "metadata_last_update": "2026-12-01T05:33:31.669580378Z"
 }
