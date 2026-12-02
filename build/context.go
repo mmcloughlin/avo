@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"go/types"
+	"os"
 
 	"golang.org/x/tools/go/packages"
 
@@ -40,6 +41,8 @@ func NewContext() *Context {
 func (c *Context) Package(path string) {
 	cfg := &packages.Config{
 		Mode: packages.NeedTypes | packages.NeedDeps | packages.NeedImports,
+		// Select stubs for the assembly target even when the generator runs on another architecture.
+		Env: append(os.Environ(), "GOARCH=amd64"),
 	}
 	pkgs, err := packages.Load(cfg, path)
 	if err != nil {
