@@ -59,5 +59,6 @@ reduce:
 	VADDPS       X0, X6, X0
 	VHADDPS      X0, X0, X0
 	VHADDPS      X0, X0, X0
+	VZEROUPPER
 	MOVSS        X0, ret+48(FP)
 	RET
