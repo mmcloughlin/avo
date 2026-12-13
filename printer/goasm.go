@@ -109,7 +109,7 @@ func (p *goasm) function(f *ir.Function) {
 			p.flush()
 			p.ensureclear()
 			for _, line := range n.Lines {
-				p.Printf("\t// %s\n", line)
+				p.Printf("%s\n", strings.TrimRight("\t// "+line, " "))
 			}
 		default:
 			panic("unexpected node type")

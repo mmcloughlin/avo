@@ -90,9 +90,9 @@ func (c *Context) Function(name string) {
 	c.file.AddSection(c.function)
 }
 
-// Doc sets documentation comment lines for the currently active function.
+// Doc adds documentation comment lines to the currently active function.
 func (c *Context) Doc(lines ...string) {
-	c.activefunc().Doc = lines
+	c.activefunc().AddDoc(lines...)
 }
 
 // Pragma adds a compiler directive to the currently active function.
