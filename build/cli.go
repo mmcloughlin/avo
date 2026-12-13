@@ -90,12 +90,13 @@ func (f *Flags) Config() *Config {
 		pc.Pkg = f.pkg
 	}
 	passes := []pass.Interface{pass.Compile}
+	var outputs pass.Outputs
 	for _, pv := range f.printers {
-		p := pv.Build(pc)
-		if p != nil {
-			passes = append(passes, p)
+		if o := pv.Build(pc); o != nil {
+			outputs = append(outputs, o)
 		}
 	}
+	passes = append(passes, outputs)
 
 	cfg := &Config{
 		ErrOut:     f.errout.w,
@@ -111,6 +112,7 @@ func (f *Flags) Config() *Config {
 	return cfg
 }
 
+// outputValue is a flag for a file to write diagnostics to.
 type outputValue struct {
 	w        io.WriteCloser
 	filename string
@@ -141,26 +143,70 @@ func (o *outputValue) Set(s string) error {
 	return nil
 }
 
+// printerValue is a flag for a file to print to.
 type printerValue struct {
-	*outputValue
-	Builder printer.Builder
+	filename string
+	dflt     io.WriteCloser // without a filename; nil for no output
+	Builder  printer.Builder
 }
 
 func newPrinterValue(b printer.Builder, dflt io.WriteCloser) *printerValue {
-	return &printerValue{
-		outputValue: newOutputValue(dflt),
-		Builder:     b,
-	}
+	return &printerValue{dflt: dflt, Builder: b}
 }
 
-func (p *printerValue) Build(cfg printer.Config) pass.Interface {
-	if p.outputValue.w == nil {
+func (p *printerValue) String() string {
+	if p == nil {
+		return ""
+	}
+	return p.filename
+}
+
+func (p *printerValue) Set(s string) error {
+	p.filename = s
+	return nil
+}
+
+// Build returns the output to print, or nil if there is none.
+func (p *printerValue) Build(cfg printer.Config) *pass.Output {
+	var w io.WriteCloser
+	switch p.filename {
+	case "":
+		w = p.dflt
+	case "-":
+		w = nopwritecloser{os.Stdout}
+	default:
+		w = &outputFile{name: p.filename}
+	}
+	if w == nil {
 		return nil
 	}
-	return &pass.Output{
-		Writer:  p.outputValue.w,
-		Printer: p.Builder(cfg),
+	return &pass.Output{Writer: w, Printer: p.Builder(cfg)}
+}
+
+// outputFile is a file that is created when it is first written to. If there is
+// an error before that, the file remains as it was. An empty stub file would
+// stop the next run from loading the package.
+type outputFile struct {
+	name string
+	f    *os.File
+}
+
+func (o *outputFile) Write(b []byte) (int, error) {
+	if o.f == nil {
+		f, err := os.Create(o.name)
+		if err != nil {
+			return 0, err
+		}
+		o.f = f
 	}
+	return o.f.Write(b)
+}
+
+func (o *outputFile) Close() error {
+	if o.f == nil {
+		return nil
+	}
+	return o.f.Close()
 }
 
 // nopwritecloser wraps a Writer and provides a null implementation of Close().

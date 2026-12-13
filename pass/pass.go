@@ -89,13 +89,29 @@ type Output struct {
 }
 
 // Execute prints f with the configured Printer and writes output to Writer.
-func (o *Output) Execute(f *ir.File) error {
-	b, err := o.Printer.Print(f)
-	if err != nil {
-		return err
+func (o *Output) Execute(f *ir.File) error { return Outputs{o}.Execute(f) }
+
+// Outputs pass prints a file to each of the outputs. It writes none of them if
+// one cannot be printed.
+type Outputs []*Output
+
+// Execute prints f with each Printer and then writes the results.
+func (os Outputs) Execute(f *ir.File) error {
+	var printed [][]byte
+	for _, o := range os {
+		b, err := o.Printer.Print(f)
+		if err != nil {
+			return err
+		}
+		printed = append(printed, b)
 	}
-	if _, err = o.Writer.Write(b); err != nil {
-		return err
+	for i, o := range os {
+		if _, err := o.Writer.Write(printed[i]); err != nil {
+			return err
+		}
+		if err := o.Writer.Close(); err != nil {
+			return err
+		}
 	}
-	return o.Writer.Close()
+	return nil
 }
