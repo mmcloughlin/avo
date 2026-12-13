@@ -44,9 +44,9 @@ jobs:
       - name: Install qemu (arm64 user emulation)
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-user-static
+          sudo apt-get install -y qemu-user
       - name: Test arm64 lowering under qemu
-        run: CGO_ENABLED=0 GOARCH=arm64 go test -exec=qemu-aarch64-static ./tests/arm64lower/
+        run: CGO_ENABLED=0 GOARCH=arm64 go test -exec=qemu-aarch64 ./tests/arm64lower/
   coverage:
     needs:
       - test
