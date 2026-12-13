@@ -2,6 +2,8 @@ package pass
 
 import (
 	"errors"
+	"fmt"
+	"slices"
 
 	"github.com/mmcloughlin/avo/gotypes"
 	"github.com/mmcloughlin/avo/ir"
@@ -72,21 +74,40 @@ func Liveness(fn *ir.Function) error {
 	return nil
 }
 
-// AllocateRegisters performs register allocation.
-func AllocateRegisters(fn *ir.Function) error {
-	// Initialize one allocator per kind.
+// allocators returns an allocator for each kind of register in fn. If fn calls
+// other functions, they do not allocate the base pointer, which the callee may
+// need to be the frame pointer (see VerifyBasePointer).
+func allocators(fn *ir.Function) (map[reg.Kind]*Allocator, error) {
+	calls := slices.ContainsFunc(fn.Instructions(), isCall)
 	as := map[reg.Kind]*Allocator{}
 	for _, i := range fn.Instructions() {
 		for _, r := range i.Registers() {
 			k := r.Kind()
-			if _, found := as[k]; !found {
-				a, err := NewAllocatorForKind(k)
-				if err != nil {
-					return err
-				}
-				as[k] = a
+			if as[k] != nil {
+				continue
 			}
+			f := reg.FamilyOfKind(k)
+			if f == nil {
+				return nil, errors.New("unknown register family")
+			}
+			a, err := NewAllocator(slices.DeleteFunc(f.Registers(), func(r reg.Physical) bool {
+				return calls && (r.Info()&reg.BasePointer) != 0
+			}))
+			if err != nil {
+				return nil, err
+			}
+			as[k] = a
 		}
+	}
+	return as, nil
+}
+
+// AllocateRegisters performs register allocation.
+func AllocateRegisters(fn *ir.Function) error {
+	// Initialize one allocator per kind.
+	as, err := allocators(fn)
+	if err != nil {
+		return err
 	}
 
 	// De-prioritize the base pointer register. This can be used as a general
@@ -123,9 +144,12 @@ func AllocateRegisters(fn *ir.Function) error {
 
 	// Execute register allocation.
 	fn.Allocation = reg.NewEmptyAllocation()
-	for _, a := range as {
+	for k, a := range as {
 		al, err := a.Allocate()
 		if err != nil {
+			if k == reg.KindGP && slices.ContainsFunc(fn.Instructions(), isCall) {
+				return fmt.Errorf("function %s: %w (BP is not available, as the function uses CALL)", fn.Name, err)
+			}
 			return err
 		}
 		if err := fn.Allocation.Merge(al); err != nil {
@@ -170,16 +194,7 @@ func VerifyAllocation(fn *ir.Function) error {
 // saved and restored if it has been clobbered by the function.
 func EnsureBasePointerCalleeSaved(fn *ir.Function) error {
 	// Check to see if the base pointer is written to.
-	clobbered := false
-	for _, i := range fn.Instructions() {
-		for _, r := range i.OutputRegisters() {
-			if p := reg.ToPhysical(r); p != nil && (p.Info()&reg.BasePointer) != 0 {
-				clobbered = true
-			}
-		}
-	}
-
-	if !clobbered {
+	if !slices.ContainsFunc(fn.Instructions(), writesBasePointer) {
 		return nil
 	}
 
