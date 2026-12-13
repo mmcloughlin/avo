@@ -177,6 +177,10 @@ type Function struct {
 	Signature  *gotypes.Signature
 	LocalSize  int
 
+	// NoLocalPointers declares that the locals hold no pointers that the runtime
+	// has to know about. It requires funcdata.h.
+	NoLocalPointers bool
+
 	Nodes []Node
 
 	// LabelTarget maps from label name to the following instruction.

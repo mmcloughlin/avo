@@ -217,6 +217,10 @@ func EnsureBasePointerCalleeSaved(fn *ir.Function) error {
 
 	if fn.LocalSize == 0 {
 		fn.AllocLocal(int(gotypes.PointerSize))
+		// Nothing uses these locals, which the author does not know about.
+		for _, i := range fn.Instructions() {
+			fn.NoLocalPointers = fn.NoLocalPointers || i.Opcode == "CALL"
+		}
 	}
 
 	return nil

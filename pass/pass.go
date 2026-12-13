@@ -22,7 +22,9 @@ var Compile = Concat(
 	FunctionPass(BindRegisters),
 	FunctionPass(VerifyAllocation),
 	FunctionPass(EnsureBasePointerCalleeSaved),
+	Func(VerifyLocalPointers),
 	Func(IncludeTextFlagHeader),
+	Func(IncludeFuncDataHeader),
 	FunctionPass(PruneSelfMoves),
 	FunctionPass(RequiredISAExtensions),
 )
