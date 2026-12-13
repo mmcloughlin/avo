@@ -112,10 +112,12 @@ func AllocateRegisters(fn *ir.Function) error {
 	}
 
 	// Record register interferences.
+	passed := passedAfter(fn)
 	for _, i := range fn.Instructions() {
 		for _, d := range i.OutputRegisters() {
 			k := d.Kind()
 			out := i.LiveOut.OfKind(k)
+			out.Update(passed[i].OfKind(k))
 			out.DiscardRegister(d)
 			as[k].AddInterferenceSet(d, out)
 		}
