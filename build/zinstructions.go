@@ -7894,15 +7894,13 @@ func (c *Context) MOVBWZX(mr, r operand.Op) {
 // Operates on the global context.
 func MOVBWZX(mr, r operand.Op) { ctx.MOVBWZX(mr, r) }
 
-// MOVD: Move.
+// MOVD: Move 64 Bits (MOVL moves 32).
 //
 // Forms:
 //
-//	MOVD m32   xmm
 //	MOVD m64   xmm
 //	MOVD r32   xmm
 //	MOVD r64   xmm
-//	MOVD xmm   m32
 //	MOVD xmm   m64
 //	MOVD xmm   r32
 //	MOVD xmm   r64
@@ -7919,15 +7917,13 @@ func (c *Context) MOVD(imrx, mrx operand.Op) {
 	c.addinstruction(x86.MOVD(imrx, mrx))
 }
 
-// MOVD: Move.
+// MOVD: Move 64 Bits (MOVL moves 32).
 //
 // Forms:
 //
-//	MOVD m32   xmm
 //	MOVD m64   xmm
 //	MOVD r32   xmm
 //	MOVD r64   xmm
-//	MOVD xmm   m32
 //	MOVD xmm   m64
 //	MOVD xmm   r32
 //	MOVD xmm   r64
@@ -7970,11 +7966,9 @@ func MOVDDUP(mx, x operand.Op) { ctx.MOVDDUP(mx, x) }
 //
 // Forms:
 //
-//	MOVDQ2Q m32   xmm
 //	MOVDQ2Q m64   xmm
 //	MOVDQ2Q r32   xmm
 //	MOVDQ2Q r64   xmm
-//	MOVDQ2Q xmm   m32
 //	MOVDQ2Q xmm   m64
 //	MOVDQ2Q xmm   r32
 //	MOVDQ2Q xmm   r64
@@ -7995,11 +7989,9 @@ func (c *Context) MOVDQ2Q(imrx, mrx operand.Op) {
 //
 // Forms:
 //
-//	MOVDQ2Q m32   xmm
 //	MOVDQ2Q m64   xmm
 //	MOVDQ2Q r32   xmm
 //	MOVDQ2Q r64   xmm
-//	MOVDQ2Q xmm   m32
 //	MOVDQ2Q xmm   m64
 //	MOVDQ2Q xmm   r32
 //	MOVDQ2Q xmm   r64
@@ -8086,6 +8078,10 @@ func MOVHPS(mx, mx1 operand.Op) { ctx.MOVHPS(mx, mx1) }
 //
 // Forms:
 //
+//	MOVL m32   xmm
+//	MOVL r32   xmm
+//	MOVL xmm   m32
+//	MOVL xmm   r32
 //	MOVL imm32 m32
 //	MOVL imm32 r32
 //	MOVL m32   r32
@@ -8093,14 +8089,18 @@ func MOVHPS(mx, mx1 operand.Op) { ctx.MOVHPS(mx, mx1) }
 //	MOVL r32   r32
 //
 // Construct and append a MOVL instruction to the active function.
-func (c *Context) MOVL(imr, mr operand.Op) {
-	c.addinstruction(x86.MOVL(imr, mr))
+func (c *Context) MOVL(imrx, mrx operand.Op) {
+	c.addinstruction(x86.MOVL(imrx, mrx))
 }
 
 // MOVL: Move.
 //
 // Forms:
 //
+//	MOVL m32   xmm
+//	MOVL r32   xmm
+//	MOVL xmm   m32
+//	MOVL xmm   r32
 //	MOVL imm32 m32
 //	MOVL imm32 r32
 //	MOVL m32   r32
@@ -8109,7 +8109,7 @@ func (c *Context) MOVL(imr, mr operand.Op) {
 //
 // Construct and append a MOVL instruction to the active function.
 // Operates on the global context.
-func MOVL(imr, mr operand.Op) { ctx.MOVL(imr, mr) }
+func MOVL(imrx, mrx operand.Op) { ctx.MOVL(imrx, mrx) }
 
 // MOVLHPS: Move Packed Single-Precision Floating-Point Values Low to High.
 //
@@ -8490,11 +8490,9 @@ func MOVOU(mx, mx1 operand.Op) { ctx.MOVOU(mx, mx1) }
 //
 // Forms:
 //
-//	MOVQ m32   xmm
 //	MOVQ m64   xmm
 //	MOVQ r32   xmm
 //	MOVQ r64   xmm
-//	MOVQ xmm   m32
 //	MOVQ xmm   m64
 //	MOVQ xmm   r32
 //	MOVQ xmm   r64
@@ -8515,11 +8513,9 @@ func (c *Context) MOVQ(imrx, mrx operand.Op) {
 //
 // Forms:
 //
-//	MOVQ m32   xmm
 //	MOVQ m64   xmm
 //	MOVQ r32   xmm
 //	MOVQ r64   xmm
-//	MOVQ xmm   m32
 //	MOVQ xmm   m64
 //	MOVQ xmm   r32
 //	MOVQ xmm   r64
