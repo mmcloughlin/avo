@@ -85,10 +85,26 @@ func TestInputRegisters(t *testing.T) {
 			},
 			Expect: []reg.Register{reg.R9, reg.R11},
 		},
+		{
+			Name: "cancelling_inputs_masked",
+			Inst: &Instruction{
+				CancellingInputs: true,
+				Inputs: []operand.Op{
+					reg.X1,
+					reg.X1,
+					reg.K1,
+					reg.X2,
+				},
+				Outputs: []operand.Op{
+					reg.X2,
+				},
+			},
+			Expect: []reg.Register{reg.K1, reg.X2},
+		},
 	}
 	for _, c := range cases {
 		if got := c.Inst.InputRegisters(); !reflect.DeepEqual(got, c.Expect) {
-			t.Errorf("%s: got %v; expect %v", c.Inst.Opcode, got, c.Expect)
+			t.Errorf("%s: got %v; expect %v", c.Name, got, c.Expect)
 		}
 	}
 }
