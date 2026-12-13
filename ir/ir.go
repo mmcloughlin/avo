@@ -2,6 +2,7 @@ package ir
 
 import (
 	"errors"
+	"strings"
 
 	"github.com/mmcloughlin/avo/attr"
 	"github.com/mmcloughlin/avo/buildtags"
@@ -27,11 +28,23 @@ type Comment struct {
 
 func (c *Comment) node() {}
 
-// NewComment builds a Comment consisting of the provided lines.
+// NewComment builds a Comment consisting of the provided lines. A string with
+// line breaks makes more than one.
 func NewComment(lines ...string) *Comment {
 	return &Comment{
-		Lines: lines,
+		Lines: splitLines(lines),
 	}
+}
+
+// splitLines splits strings at line breaks, so that each of the results is one
+// line.
+func splitLines(lines []string) []string {
+	var split []string
+	for _, l := range lines {
+		l = strings.TrimSuffix(strings.ReplaceAll(l, "\r\n", "\n"), "\n")
+		split = append(split, strings.Split(l, "\n")...)
+	}
+	return split
 }
 
 // Instruction is a single instruction in a function.
@@ -228,6 +241,11 @@ func (f *Function) AddInstruction(i *Instruction) {
 // AddLabel appends a label to f.
 func (f *Function) AddLabel(l Label) {
 	f.AddNode(l)
+}
+
+// AddDoc adds lines to the documentation of f.
+func (f *Function) AddDoc(lines ...string) {
+	f.Doc = append(f.Doc, splitLines(lines)...)
 }
 
 // AddComment adds comment lines to f.

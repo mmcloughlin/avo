@@ -127,7 +127,7 @@ func Dereference(ptr gotypes.Component) gotypes.Component { return ctx.Dereferen
 // Function starts building a new function with the given name.
 func Function(name string) { ctx.Function(name) }
 
-// Doc sets documentation comment lines for the currently active function.
+// Doc adds documentation comment lines to the currently active function.
 func Doc(lines ...string) { ctx.Doc(lines...) }
 
 // Pragma adds a compiler directive to the currently active function.
