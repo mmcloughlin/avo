@@ -204,3 +204,72 @@ func TestEnsureBasePointerCalleeSavedNOFRAME(t *testing.T) {
 		t.Fatal("expected error from NOFRAME function that clobbers base pointer")
 	}
 }
+
+func TestVerifyCalls(t *testing.T) {
+	call := func(ctx *build.Context) { ctx.CALL(operand.LabelRef("·f(SB)")) }
+	cases := []struct {
+		Name    string
+		Build   func(ctx *build.Context)
+		WantErr bool
+	}{
+		{"live across", func(ctx *build.Context) {
+			x := ctx.GP64()
+			ctx.MOVQ(operand.U32(1), x)
+			call(ctx)
+			ctx.MOVQ(x, reg.RAX)
+		}, true},
+		{"vector live across", func(ctx *build.Context) {
+			x := ctx.YMM()
+			ctx.VPXOR(x, x, x)
+			call(ctx)
+			ctx.VMOVDQU(x, operand.Mem{Base: reg.RAX})
+		}, true},
+		{"live around a loop", func(ctx *build.Context) {
+			n := ctx.GP64()
+			ctx.MOVQ(operand.U32(8), n)
+			ctx.Label("loop")
+			call(ctx)
+			ctx.DECQ(n)
+			ctx.JNE(operand.LabelRef("loop"))
+		}, true},
+		{"saved and loaded", func(ctx *build.Context) {
+			x, y, slot := ctx.GP64(), ctx.GP64(), ctx.AllocLocal(8)
+			ctx.MOVQ(operand.U32(1), x)
+			ctx.MOVQ(x, slot)
+			call(ctx)
+			ctx.MOVQ(slot, y)
+			ctx.MOVQ(y, reg.RAX)
+		}, false},
+		{"loaded into the same register", func(ctx *build.Context) {
+			x, slot := ctx.GP64(), ctx.AllocLocal(8)
+			ctx.MOVQ(operand.U32(1), x)
+			ctx.MOVQ(x, slot)
+			call(ctx)
+			ctx.MOVQ(slot, x)
+			ctx.MOVQ(x, reg.RAX)
+		}, false},
+		{"not written before", func(ctx *build.Context) {
+			x := ctx.XMM()
+			call(ctx)
+			ctx.PINSRQ(operand.Imm(0), reg.RAX, x)
+			ctx.MOVOU(x, operand.Mem{Base: reg.RAX})
+		}, false},
+		{"physical", func(ctx *build.Context) {
+			ctx.MOVQ(operand.U32(1), reg.RBX)
+			call(ctx)
+			ctx.MOVQ(reg.RBX, reg.RAX)
+		}, false},
+	}
+	for _, c := range cases {
+		t.Run(c.Name, func(t *testing.T) {
+			ctx := build.NewContext()
+			ctx.Function("f")
+			c.Build(ctx)
+			ctx.RET()
+			fn := BuildFunction(t, ctx, pass.LabelTarget, pass.CFG, pass.Liveness)
+			if err := pass.VerifyCalls(fn); (err != nil) != c.WantErr {
+				t.Fatalf("got error %v, want error %v", err, c.WantErr)
+			}
+		})
+	}
+}
