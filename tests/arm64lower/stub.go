@@ -170,8 +170,6 @@ func IncL(x uint64) uint64
 
 func ShlB2(x uint64) uint64
 
-func BsfQ(x uint64) uint64
-
 func TzcntQ(x uint64) uint64
 
 func AddL(x uint64, y uint64) uint64
@@ -540,7 +538,13 @@ func ShrL5(x uint64) uint64
 
 func SxWQ(x uint64) uint64
 
-func BsrQ(x uint64) uint64
+func BsfQ(x uint64, y uint64) uint64
+
+func BsrQ(x uint64, y uint64) uint64
+
+func BsfQSelf(x uint64) uint64
+
+func BsrQSelf(x uint64) uint64
 
 func BtsQ5(x uint64) uint64
 

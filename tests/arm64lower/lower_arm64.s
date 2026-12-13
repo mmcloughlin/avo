@@ -891,14 +891,6 @@ TEXT ·ShlB2(SB), NOSPLIT, $0-16
 	MOVD R0, ret+8(FP)
 	RET
 
-// func BsfQ(x uint64) uint64
-TEXT ·BsfQ(SB), NOSPLIT, $0-16
-	MOVD x+0(FP), R0
-	RBIT R0, R1
-	CLZ  R1, R1
-	MOVD R1, ret+8(FP)
-	RET
-
 // func TzcntQ(x uint64) uint64
 // Requires: BMI
 TEXT ·TzcntQ(SB), NOSPLIT, $0-16
@@ -9067,13 +9059,46 @@ TEXT ·SxWQ(SB), NOSPLIT, $0-16
 	MOVD R0, ret+8(FP)
 	RET
 
-// func BsrQ(x uint64) uint64
-TEXT ·BsrQ(SB), NOSPLIT, $0-16
+// func BsfQ(x uint64, y uint64) uint64
+TEXT ·BsfQ(SB), NOSPLIT, $0-24
+	MOVD x+0(FP), R0
+	MOVD y+8(FP), R1
+	RBIT R0, R16
+	CLZ  R16, R16
+	CMP  $0, R0
+	CSEL NE, R16, R1, R1
+	MOVD R1, ret+16(FP)
+	RET
+
+// func BsrQ(x uint64, y uint64) uint64
+TEXT ·BsrQ(SB), NOSPLIT, $0-24
+	MOVD x+0(FP), R0
+	MOVD y+8(FP), R1
+	CLZ  R0, R16
+	EOR  $63, R16, R16
+	CMP  $0, R0
+	CSEL NE, R16, R1, R1
+	MOVD R1, ret+16(FP)
+	RET
+
+// func BsfQSelf(x uint64) uint64
+TEXT ·BsfQSelf(SB), NOSPLIT, $0-16
+	MOVD x+0(FP), R0
+	RBIT R0, R16
+	CLZ  R16, R16
+	CMP  $0, R0
+	CSEL NE, R16, R0, R0
+	MOVD R0, ret+8(FP)
+	RET
+
+// func BsrQSelf(x uint64) uint64
+TEXT ·BsrQSelf(SB), NOSPLIT, $0-16
 	MOVD x+0(FP), R0
 	CLZ  R0, R16
-	MOVD $63, R1
-	SUB  R16, R1, R1
-	MOVD R1, ret+8(FP)
+	EOR  $63, R16, R16
+	CMP  $0, R0
+	CSEL NE, R16, R0, R0
+	MOVD R0, ret+8(FP)
 	RET
 
 // func BtsQ5(x uint64) uint64

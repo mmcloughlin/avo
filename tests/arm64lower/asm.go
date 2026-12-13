@@ -691,7 +691,6 @@ func main() {
 	un("SarL3", func(x, d reg.GPVirtual) { MOVQ(x, d); SARL(operand.U8(3), d.As32()) })
 	un("IncL", func(x, d reg.GPVirtual) { MOVQ(x, d); INCL(d.As32()) })
 	un("ShlB2", func(x, d reg.GPVirtual) { MOVQ(x, d); SHLB(operand.U8(2), d.As8()) })
-	un("BsfQ", func(x, d reg.GPVirtual) { BSFQ(x, d) })
 	un("TzcntQ", func(x, d reg.GPVirtual) { TZCNTQ(x, d) })
 
 	bin := func(name string, emit func(x, y, dst reg.GPVirtual)) {
@@ -1271,9 +1270,11 @@ func main() {
 	un("DecL", func(x, d reg.GPVirtual) { MOVQ(x, d); DECL(d.As32()) })
 	un("ShrL5", func(x, d reg.GPVirtual) { MOVQ(x, d); SHRL(operand.U8(5), d.As32()) })
 	un("SxWQ", func(x, d reg.GPVirtual) { MOVWQSX(x.As16(), d) })
-	// BSR's result is architecturally undefined for a zero input, so the test
-	// feeds it non-zero values only.
-	un("BsrQ", func(x, d reg.GPVirtual) { BSRQ(x, d) })
+	// BSF and BSR leave the destination alone for a zero input.
+	bin("BsfQ", func(x, y, d reg.GPVirtual) { MOVQ(y, d); BSFQ(x, d) })
+	bin("BsrQ", func(x, y, d reg.GPVirtual) { MOVQ(y, d); BSRQ(x, d) })
+	un("BsfQSelf", func(x, d reg.GPVirtual) { MOVQ(x, d); BSFQ(d, d) })
+	un("BsrQSelf", func(x, d reg.GPVirtual) { MOVQ(x, d); BSRQ(d, d) })
 	un("BtsQ5", func(x, d reg.GPVirtual) {
 		MOVQ(x, d)
 		n := GP64()

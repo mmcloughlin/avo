@@ -863,13 +863,6 @@ TEXT ·ShlB2(SB), NOSPLIT, $0-16
 	MOVQ AX, ret+8(FP)
 	RET
 
-// func BsfQ(x uint64) uint64
-TEXT ·BsfQ(SB), NOSPLIT, $0-16
-	MOVQ x+0(FP), AX
-	BSFQ AX, CX
-	MOVQ CX, ret+8(FP)
-	RET
-
 // func TzcntQ(x uint64) uint64
 // Requires: BMI
 TEXT ·TzcntQ(SB), NOSPLIT, $0-16
@@ -10355,11 +10348,34 @@ TEXT ·SxWQ(SB), NOSPLIT, $0-16
 	MOVQ    AX, ret+8(FP)
 	RET
 
-// func BsrQ(x uint64) uint64
-TEXT ·BsrQ(SB), NOSPLIT, $0-16
+// func BsfQ(x uint64, y uint64) uint64
+TEXT ·BsfQ(SB), NOSPLIT, $0-24
 	MOVQ x+0(FP), AX
+	MOVQ y+8(FP), CX
+	BSFQ AX, CX
+	MOVQ CX, ret+16(FP)
+	RET
+
+// func BsrQ(x uint64, y uint64) uint64
+TEXT ·BsrQ(SB), NOSPLIT, $0-24
+	MOVQ x+0(FP), AX
+	MOVQ y+8(FP), CX
 	BSRQ AX, CX
-	MOVQ CX, ret+8(FP)
+	MOVQ CX, ret+16(FP)
+	RET
+
+// func BsfQSelf(x uint64) uint64
+TEXT ·BsfQSelf(SB), NOSPLIT, $0-16
+	MOVQ x+0(FP), AX
+	BSFQ AX, AX
+	MOVQ AX, ret+8(FP)
+	RET
+
+// func BsrQSelf(x uint64) uint64
+TEXT ·BsrQSelf(SB), NOSPLIT, $0-16
+	MOVQ x+0(FP), AX
+	BSRQ AX, AX
+	MOVQ AX, ret+8(FP)
 	RET
 
 // func BtsQ5(x uint64) uint64

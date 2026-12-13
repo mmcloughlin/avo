@@ -648,31 +648,36 @@ func TestOpcodeCoverage(t *testing.T) {
 		})
 	}
 
-	// BSF's result is architecturally undefined for a zero input, so only
-	// non-zero values are compared.
-	t.Run("BsfQ", func(t *testing.T) {
-		for _, x := range xs {
-			if x == 0 {
-				continue
+	// BSF and BSR leave the destination, here y, alone for a zero input.
+	scans := []struct {
+		name  string
+		got   func(x, y uint64) uint64
+		self  func(x uint64) uint64 // with one register for both operands
+		index func(x uint64) int
+	}{
+		{"BsfQ", BsfQ, BsfQSelf, bits.TrailingZeros64},
+		{"BsrQ", BsrQ, BsrQSelf, func(x uint64) int { return bits.Len64(x) - 1 }},
+	}
+	for _, c := range scans {
+		t.Run(c.name, func(t *testing.T) {
+			want := func(x, y uint64) uint64 {
+				if x == 0 {
+					return y
+				}
+				return uint64(c.index(x))
 			}
-			if got, want := BsfQ(x), uint64(bits.TrailingZeros64(x)); got != want {
-				t.Errorf("BsfQ(%#x) = %d, want %d", x, got, want)
+			for _, x := range append([]uint64{0}, xs...) {
+				for _, y := range xs {
+					if got, want := c.got(x, y), want(x, y); got != want {
+						t.Errorf("%s(%#x, %#x) = %#x, want %#x", c.name, x, y, got, want)
+					}
+				}
+				if got, want := c.self(x), want(x, x); got != want {
+					t.Errorf("%sSelf(%#x) = %#x, want %#x", c.name, x, got, want)
+				}
 			}
-		}
-	})
-
-	// BSR is likewise undefined for zero: it reports the index of the highest
-	// set bit, so only non-zero values have an architectural answer.
-	t.Run("BsrQ", func(t *testing.T) {
-		for _, x := range xs {
-			if x == 0 {
-				continue
-			}
-			if got, want := BsrQ(x), uint64(bits.Len64(x)-1); got != want {
-				t.Errorf("BsrQ(%#x) = %d, want %d", x, got, want)
-			}
-		}
-	})
+		})
+	}
 
 	// MOVLQZX only exists as a load; check it takes exactly four bytes from the
 	// address rather than eight.

@@ -1866,33 +1866,42 @@ func (p *arm64) lowerMiscOp(i *ir.Instruction, ops []operand.Op) bool {
 		p.emitf("LSL %s, %s, %s", a, scratchVal, scratchVal)
 		p.emitf("ORR %s, %s, %s", scratchVal, b, b)
 
-	case "BSFQ", "TZCNTQ":
-		// Index of the lowest set bit == count of trailing zeros, which arm64
-		// spells as reverse-then-count-leading-zeros. For a zero input this
-		// yields 64, matching TZCNT exactly; x86 BSF leaves the destination
-		// undefined there, so returning 64 is a valid refinement. The generators
-		// emit both mnemonics guarded by #ifdef GOAMD64_v3, and both lower here
-		// to the same sequence.
+	case "TZCNTQ":
+		// Count of trailing zeros, which arm64 spells as reverse-then-count-
+		// leading-zeros. Both give 64 for a zero input.
 		src := p.operandReg(ops[0])
 		dst := p.operandReg(ops[1])
 		p.emitf("RBIT %s, %s", src, dst)
 		p.emitf("CLZ %s, %s", dst, dst)
 
-	case "BSRQ":
-		// Index of the highest set bit. x86 leaves the destination architecturally
-		// undefined for a zero input (real hardware leaves it unchanged); this
-		// yields -1, since CLZ gives 64 and the subtraction runs past zero. That
-		// is a refinement of undefined, like the BSF case above -- but it means a
-		// differential test must not feed BSR a zero input and expect agreement.
+	case "BSFQ":
+		// Index of the lowest set bit: as TZCNTQ, but for a zero input x86
+		// leaves the destination alone.
 		src := p.operandReg(ops[0])
-		dst := p.operandReg(ops[1])
+		p.emitf("RBIT %s, %s", src, scratchVal)
+		p.emitf("CLZ %s, %s", scratchVal, scratchVal)
+		p.selectBitScan(src, p.operandReg(ops[1]))
+
+	case "BSRQ":
+		// Index of the highest set bit, or an unchanged destination like BSFQ.
+		// 63-n is 63^n for the n below 64 that CLZ gives unless the input is
+		// zero.
+		src := p.operandReg(ops[0])
 		p.emitf("CLZ %s, %s", src, scratchVal)
-		p.emitf("MOVD $63, %s", dst)
-		p.emitf("SUB %s, %s, %s", scratchVal, dst, dst)
+		p.emitf("EOR $63, %s, %s", scratchVal, scratchVal)
+		p.selectBitScan(src, p.operandReg(ops[1]))
 	default:
 		return false
 	}
 	return true
+}
+
+// selectBitScan moves the result of a bit scan of src from scratchVal to dst,
+// unless src is zero. Writing the flags is fine: x86 does too, and generation
+// fails if anything reads them.
+func (p *arm64) selectBitScan(src, dst string) {
+	p.emitf("CMP $0, %s", src)
+	p.emitf("CSEL NE, %s, %s, %s", scratchVal, dst, dst)
 }
 
 // lowerBitFieldOp lowers the BMI2 bit-field ops BZHI/BEXTR (counts assumed
