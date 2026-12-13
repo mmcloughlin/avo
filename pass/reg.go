@@ -2,6 +2,7 @@ package pass
 
 import (
 	"errors"
+	"strings"
 
 	"github.com/mmcloughlin/avo/gotypes"
 	"github.com/mmcloughlin/avo/ir"
@@ -23,6 +24,22 @@ func ZeroExtend32BitOutputs(i *ir.Instruction) error {
 			panic("r32 operand should satisfy reg.GP")
 		}
 		i.Outputs[j] = r.As64()
+	}
+	return nil
+}
+
+// ZeroExtendVectorOutputs applies the rule that instructions with a VEX or EVEX
+// prefix clear the rest of a vector register that they write, beyond the 128 or
+// 256 bits of their operand. Otherwise the register could be shared with another
+// whose upper bits are still needed. Legacy SSE instructions keep the rest.
+func ZeroExtendVectorOutputs(i *ir.Instruction) error {
+	if !strings.HasPrefix(i.Opcode, "V") { // only those with such a prefix write vector registers
+		return nil
+	}
+	for j, op := range i.Outputs {
+		if r, ok := op.(reg.Vec); ok {
+			i.Outputs[j] = r.AsZ()
+		}
 	}
 	return nil
 }

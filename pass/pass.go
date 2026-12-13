@@ -17,6 +17,7 @@ var Compile = Concat(
 	FunctionPass(LabelTarget),
 	FunctionPass(CFG),
 	InstructionPass(ZeroExtend32BitOutputs),
+	InstructionPass(ZeroExtendVectorOutputs),
 	FunctionPass(Liveness),
 	FunctionPass(AllocateRegisters),
 	FunctionPass(BindRegisters),
