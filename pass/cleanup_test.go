@@ -95,6 +95,7 @@ func TestPruneSelfMovesWidths(t *testing.T) {
 		{"MOVW", func(ctx *build.Context) { ctx.MOVW(reg.AX, reg.AX) }, true},
 		{"MOVL", func(ctx *build.Context) { ctx.MOVL(reg.EAX, reg.EAX) }, false}, // clears the upper half
 		{"MOVQ", func(ctx *build.Context) { ctx.MOVQ(reg.RAX, reg.RAX) }, true},
+		{"MOVQVector", func(ctx *build.Context) { ctx.MOVQ(reg.X0, reg.X0) }, false}, // clears the upper half
 	}
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {
