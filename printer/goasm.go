@@ -141,13 +141,30 @@ func (p *goasm) flush() {
 	// Output instruction block.
 	for _, i := range p.instructions {
 		if len(i.Operands) > 0 {
-			p.Printf("\t%-*s%s\n", width+1, i.OpcodeWithSuffixes(), joinOperands(i.Operands))
+			p.Printf("\t%-*s%s\n", width+1, i.OpcodeWithSuffixes(), instructionOperands(i))
 		} else {
 			p.Printf("\t%s\n", i.OpcodeWithSuffixes())
 		}
 	}
 
 	p.instructions = nil
+}
+
+// instructionOperands returns the operands of i. CRC32B needs other names for three
+// byte registers. Elsewhere, Go's assembler takes SI to be the low byte of that
+// register if it is a byte operand. But here it would encode DH, and BH for DI and
+// CH for BP, without an error.
+func instructionOperands(i *ir.Instruction) string {
+	operands := joinOperands(i.Operands)
+	if i.Opcode != "CRC32B" {
+		return operands
+	}
+	src, dst, _ := strings.Cut(operands, ",")
+	switch src {
+	case "SI", "DI", "BP":
+		return src + "B," + dst
+	}
+	return operands
 }
 
 func (p *goasm) ensureclear() {
