@@ -62,5 +62,21 @@ func main() {
 	Store(s, ReturnIndex(0))
 	RET()
 
+	truncate()
+
 	Generate()
+}
+
+// truncate tests that a 32-bit move survives when the source is not needed
+// afterwards, in which case the allocator gives both operands the same register.
+func truncate() {
+	TEXT("Truncate", NOSPLIT, "func(x, y uint64) uint64")
+	Doc("Truncate computes the sum of y and the low 32 bits of x.")
+	x := Load(Param("x"), GP64()).(GPVirtual)
+	y := Load(Param("y"), GP64())
+	low := GP32()
+	MOVL(x.As32(), low)
+	ADDQ(low.As64(), y)
+	Store(y, ReturnIndex(0))
+	RET()
 }

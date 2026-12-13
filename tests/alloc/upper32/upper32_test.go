@@ -13,3 +13,10 @@ func TestUpper32(t *testing.T) {
 		t.Fatalf("Upper32() = %v; expect %v", got, expect)
 	}
 }
+
+func TestTruncate(t *testing.T) {
+	const x, y = 0xdeadbeef00000001, 1
+	if got := Truncate(x, y); got != 2 {
+		t.Fatalf("Truncate(%#x, %d) = %#x; expect 2", uint64(x), y, got)
+	}
+}

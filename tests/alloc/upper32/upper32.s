@@ -144,3 +144,12 @@ TEXT ·Upper32(SB), NOSPLIT, $8-8
 	// Store result and return.
 	MOVQ AX, ret+0(FP)
 	RET
+
+// func Truncate(x uint64, y uint64) uint64
+TEXT ·Truncate(SB), NOSPLIT, $0-24
+	MOVQ x+0(FP), AX
+	MOVQ y+8(FP), CX
+	MOVL AX, AX
+	ADDQ AX, CX
+	MOVQ CX, ret+16(FP)
+	RET
