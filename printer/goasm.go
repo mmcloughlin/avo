@@ -94,6 +94,10 @@ func (p *goasm) function(f *ir.Function) {
 	p.Printf(", %s\n", textsize(f))
 
 	p.clear = true
+	if f.NoLocalPointers {
+		p.Printf("\tNO_LOCAL_POINTERS\n")
+		p.clear = false
+	}
 	for _, node := range f.Nodes {
 		switch n := node.(type) {
 		case *ir.Instruction:

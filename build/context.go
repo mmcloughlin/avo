@@ -150,6 +150,12 @@ func (c *Context) AllocLocal(size int) operand.Mem {
 	return c.activefunc().AllocLocal(size)
 }
 
+// NoLocalPointers declares that the memory from AllocLocal in the currently
+// active function holds no pointers that the runtime has to know about.
+func (c *Context) NoLocalPointers() {
+	c.activefunc().NoLocalPointers = true
+}
+
 // Instruction adds an instruction to the active function.
 func (c *Context) Instruction(i *ir.Instruction) {
 	c.activefunc().AddInstruction(i)

@@ -1,27 +1,36 @@
 package pass
 
 import (
+	"slices"
+
 	"github.com/mmcloughlin/avo/attr"
 	"github.com/mmcloughlin/avo/ir"
 )
 
 // IncludeTextFlagHeader includes textflag.h if necessary.
 func IncludeTextFlagHeader(f *ir.File) error {
-	const textflagheader = "textflag.h"
+	if requirestextflags(f) {
+		include(f, "textflag.h")
+	}
+	return nil
+}
 
-	// Check if we already have it.
-	for _, path := range f.Includes {
-		if path == textflagheader {
-			return nil
+// IncludeFuncDataHeader includes funcdata.h if necessary.
+func IncludeFuncDataHeader(f *ir.File) error {
+	for _, fn := range f.Functions() {
+		if fn.NoLocalPointers {
+			include(f, "funcdata.h")
+			break
 		}
 	}
-
-	// Add it if necessary.
-	if requirestextflags(f) {
-		f.Includes = append(f.Includes, textflagheader)
-	}
-
 	return nil
+}
+
+// include adds a header to f unless it is there already.
+func include(f *ir.File, header string) {
+	if !slices.Contains(f.Includes, header) {
+		f.Includes = append(f.Includes, header)
+	}
 }
 
 // requirestextflags returns whether the file uses flags in the textflags.h header.
