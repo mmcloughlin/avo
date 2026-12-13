@@ -51,6 +51,9 @@ type Instruction struct {
 	// ISA is the list of required instruction set extensions.
 	ISA []string
 
+	// Native is set for an instruction written for one architecture.
+	Native *Native
+
 	// CFG.
 	Pred []*Instruction
 	Succ []*Instruction
