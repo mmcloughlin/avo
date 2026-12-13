@@ -1787,6 +1787,121 @@ func main() {
 		RET()
 	}
 
+	// CALL of an assembly function with a stack frame layout that differs
+	// between the architectures. The slots hold what must survive the call; with
+	// promotion to registers they would not.
+	TEXT("CallMove", NOSPLIT, "func(dst, src *byte, n, reps int, x uint64) uint64")
+	{
+		args := AllocLocal(24) // must come first: the callee reads them from 0(SP)
+		next, left, acc := AllocLocal(8), AllocLocal(8), AllocLocal(8)
+		d, n, t := GP64(), GP64(), GP64()
+		MOVQ(Load(Param("dst"), GP64()), next)
+		MOVQ(Load(Param("reps"), GP64()), left)
+		MOVQ(Load(Param("x"), GP64()), acc)
+		Label("callMoveLoop")
+		Load(Param("n"), n)
+		MOVQ(next, d)
+		MOVQ(d, args.Offset(0))
+		MOVQ(Load(Param("src"), GP64()), args.Offset(8))
+		MOVQ(n, args.Offset(16))
+		ADDQ(n, d)
+		MOVQ(d, next)
+		CALL(operand.LabelRef("runtime·memmove(SB)"))
+		MOVQ(acc, t)
+		IMUL3Q(operand.U32(31), t, t)
+		INCQ(t)
+		MOVQ(t, acc)
+		DECQ(left)
+		JNE(operand.LabelRef("callMoveLoop"))
+		Store(t, ReturnIndex(0))
+		RET()
+	}
+
+	// CALL of a function of this file, with a result.
+	TEXT("CallSub", NOSPLIT, "func(x, y uint64) uint64")
+	{
+		frame := AllocLocal(24) // x, y and the result
+		MOVQ(Load(Param("x"), GP64()), frame.Offset(0))
+		MOVQ(Load(Param("y"), GP64()), frame.Offset(8))
+		CALL(operand.LabelRef("·Sub(SB)"))
+		x, r := GP64(), GP64()
+		Load(Param("x"), x)
+		MOVQ(frame.Offset(16), r)
+		XORQ(x, r)
+		Store(r, ReturnIndex(0))
+		RET()
+	}
+
+	// CallChain: an argument slot worth keeping in a register between calls, a
+	// result slot that becomes the next argument, and a counter live over calls.
+	TEXT("CallChain", NOSPLIT, "func(x, y uint64, n int) uint64")
+	{
+		frame, left := AllocLocal(24), AllocLocal(8) // as in CallSub
+		x, sub, r := frame.Offset(0), frame.Offset(8), frame.Offset(16)
+		MOVQ(Load(Param("x"), GP64()), x)
+		MOVQ(Load(Param("n"), GP64()), left)
+		y, i, t := GP64(), GP64(), GP64()
+		Label("callChainLoop")
+		Load(Param("y"), y)
+		MOVQ(operand.U32(5), i)
+		Label("callChainInner")
+		ADDQ(y, x)
+		XORQ(i, x)
+		DECQ(i)
+		JNE(operand.LabelRef("callChainInner"))
+		MOVQ(y, sub)
+		CALL(operand.LabelRef("·Sub(SB)"))
+		MOVQ(r, t)
+		MOVQ(t, x)
+		DECQ(left)
+		JNE(operand.LabelRef("callChainLoop"))
+		MOVQ(x, t)
+		Store(t, ReturnIndex(0))
+		RET()
+	}
+
+	// CallRegisters calls a function that takes its arguments in registers, each
+	// of which the caller has no more use for and could otherwise do without: AX
+	// is also stored to a slot worth keeping in a register, CX is also a shift
+	// count, and SI also a product that is added.
+	TEXT("CallRegisters", NOSPLIT, "func(x, y, z uint64) uint64")
+	{
+		frame := AllocLocal(8) // the result
+		slot := AllocLocal(8)
+		sum := AllocLocal(8)
+		v := Load(Param("x"), GP64())
+		MOVQ(v, slot)
+		for range 3 {
+			ADDQ(operand.U32(3), slot)
+		}
+		Load(Param("y"), reg.RBX)
+		Load(Param("z"), reg.RSI)
+		MOVQ(reg.RBX, reg.RDX)
+		IMULQ(reg.RBX, reg.RSI)
+		ADDQ(reg.RSI, reg.RDX)
+		MOVQ(reg.RBX, reg.RCX)
+		SHLQ(reg.CL, reg.RDX)
+		MOVQ(reg.RDX, sum)
+		MOVQ(v, reg.RAX)
+		CALL(operand.LabelRef("·mixRegisters(SB)"))
+		MOVQ(frame, reg.RCX)
+		ADDQ(slot, reg.RCX)
+		ADDQ(sum, reg.RCX)
+		Store(reg.RCX, ReturnIndex(0))
+		RET()
+	}
+
+	// mixRegisters returns (AX*31 + CX)*31 + SI in its caller's frame.
+	TEXT("mixRegisters", NOSPLIT, "func() uint64")
+	{
+		IMUL3Q(operand.U32(31), reg.RAX, reg.RAX)
+		ADDQ(reg.RCX, reg.RAX)
+		IMUL3Q(operand.U32(31), reg.RAX, reg.RAX)
+		ADDQ(reg.RSI, reg.RAX)
+		Store(reg.RAX, ReturnIndex(0))
+		RET()
+	}
+
 	Generate()
 }
 

@@ -609,3 +609,13 @@ func MaddAcc(x uint64, k uint64, a uint64) uint64
 func MaddInto(x uint64, k uint64, a uint64) uint64
 
 func MaddLoop(x uint64, k uint64, n uint64) (a uint64, b uint64, c uint64)
+
+func CallMove(dst *byte, src *byte, n int, reps int, x uint64) uint64
+
+func CallSub(x uint64, y uint64) uint64
+
+func CallChain(x uint64, y uint64, n int) uint64
+
+func CallRegisters(x uint64, y uint64, z uint64) uint64
+
+func mixRegisters() uint64

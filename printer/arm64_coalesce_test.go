@@ -24,6 +24,7 @@ const (
 type coalesceCase struct {
 	nodes    []ir.Node
 	slotReg  map[int]string
+	calls    callPlan
 	plan     coalescePlan
 	excluded map[int]bool
 }
@@ -54,8 +55,9 @@ func buildCoalesceCase(t *testing.T, body func(ctx *fnBuilder, s0, s8 operand.Me
 	p := &arm64{cfg: Config{ARM64PromoteStackSlots: true}}
 	c := coalesceCase{nodes: f.Nodes, slotReg: p.stackSlotPromotions(f)}
 	c.excluded = analyzeFunction(f.Nodes).foldGroups(f.Nodes)
-	c.plan = coalesceSlots(c.nodes, c.slotReg, c.excluded)
-	if err := validateCoalesce(c.nodes, c.slotReg, c.plan, c.excluded); err != nil {
+	c.calls = callsFor(c.nodes, c.slotReg)
+	c.plan = coalesceSlots(c.nodes, c.slotReg, c.calls, c.excluded)
+	if err := validateCoalesce(c.nodes, c.slotReg, c.calls, c.plan, c.excluded); err != nil {
 		t.Fatalf("planner output failed validation: %v", err)
 	}
 	return c
@@ -326,7 +328,7 @@ func TestValidateCoalesceRejects(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			cc := buildCoalesceCase(t, c.body)
-			err := validateCoalesce(cc.nodes, cc.slotReg, c.mutate(cc), cc.excluded)
+			err := validateCoalesce(cc.nodes, cc.slotReg, cc.calls, c.mutate(cc), cc.excluded)
 			if err == nil || !strings.Contains(err.Error(), c.want) {
 				t.Fatalf("validateCoalesce = %v, want an error containing %q", err, c.want)
 			}

@@ -155,34 +155,6 @@ func TestARM64CrossLabelFlagsRejected(t *testing.T) {
 	_, _ = printer.NewARM64Asm(printer.NewGoRunConfig()).Print(f)
 }
 
-// TestARM64CallRejected checks that a CALL fails generation. The lowering emits
-// NOFRAME leaf functions and uses caller-saved registers (including R16/R17 and
-// the two scratch registers) without preserving them, all of which is only
-// sound while the function makes no calls.
-func TestARM64CallRejected(t *testing.T) {
-	ctx := build.NewContext()
-	ctx.Function("calls")
-	ctx.SignatureExpr("func()")
-	ctx.CALL(operand.LabelRef("somewhere"))
-	ctx.RET()
-
-	f, errs := ctx.Result()
-	if errs != nil {
-		t.Fatal(errs)
-	}
-
-	defer func() {
-		r := recover()
-		if r == nil {
-			t.Fatal("expected a panic for CALL, got none")
-		}
-		if msg, ok := r.(string); !ok || !strings.Contains(msg, "CALL") {
-			t.Fatalf("unexpected panic: %v", r)
-		}
-	}()
-	_, _ = printer.NewARM64Asm(printer.NewGoRunConfig()).Print(f)
-}
-
 // TestARM64FlagSemanticGuards covers sequences the lowering must refuse rather
 // than miscompile. Each pairs a flag producer with a consumer whose condition
 // the arm64 translation cannot faithfully reproduce, because the two

@@ -1,6 +1,7 @@
 package printer
 
 import (
+	"slices"
 	"sort"
 
 	"github.com/mmcloughlin/avo/ir"
@@ -49,7 +50,8 @@ import (
 //
 // A definition nothing reads may vanish: a web whose only instruction is a load
 // from its slot is coalesced, and the load is a self-move. Registers carry no
-// results out of an ABI0 function, so no caller can observe the difference.
+// results out of an ABI0 function, so no caller can observe the difference. A
+// callee could, so a CALL reads every register.
 
 // coalescePlan maps a node index to the renamed register families at that
 // instruction: family (x86 physical index) to arm64 register.
@@ -85,6 +87,7 @@ type coalescer struct {
 	g       cfg
 	n       int
 	slotReg map[int]string
+	calls   callPlan
 
 	// Per instruction: families read, written, and mentioned in a way that
 	// makes their web ineligible.
@@ -107,8 +110,8 @@ type coalescer struct {
 }
 
 // coalesceSlots computes the coalescing plan for one function. slotReg is the
-// promotion map; excluded marks node indices a cross-instruction fold rewrites.
-func coalesceSlots(nodes []ir.Node, slotReg map[int]string, excluded map[int]bool) coalescePlan {
+// promotion map; calls is its call plan; excluded marks node indices a cross-instruction fold rewrites.
+func coalesceSlots(nodes []ir.Node, slotReg map[int]string, calls callPlan, excluded map[int]bool) coalescePlan {
 	if len(slotReg) == 0 {
 		return nil
 	}
@@ -117,7 +120,7 @@ func coalesceSlots(nodes []ir.Node, slotReg map[int]string, excluded map[int]boo
 		return nil
 	}
 	c := &coalescer{
-		g: g, n: len(g.ins), slotReg: slotReg,
+		g: g, n: len(g.ins), slotReg: slotReg, calls: calls,
 		webLive: map[*web][]bool{}, slotLive: map[int][]bool{},
 	}
 	c.effects(excluded)
@@ -285,10 +288,18 @@ func (c *coalescer) markIneligible() {
 // collectAccesses records the promoted-slot accesses. Promotion guarantees
 // every access to a promoted slot is a slotEffect: a clean MOVQ load or store
 // (a copy between the slot and a register, or an immediate store) or an ALU
-// operation on the slot.
+// operation on the slot. A CALL reads the slots it saves and overwrites all.
 func (c *coalescer) collectAccesses() {
 	c.access = make([]map[int]slotAccess, c.n)
 	for k, ins := range c.g.ins {
+		if ins.Opcode == "CALL" {
+			// Only what is saved is read from its register.
+			c.access[k] = map[int]slotAccess{}
+			for d := range c.slotReg {
+				c.access[k][d] = slotAccess{use: slices.Contains(c.calls[c.g.node[k]].save, d), def: true}
+			}
+			continue
+		}
 		s, ok := slotEffect(ins)
 		if !ok {
 			continue
@@ -494,9 +505,13 @@ type famEffects struct {
 // register, and a conditional write keeps all of it when it does not happen:
 // both count as reads of the old value too. An explicit register the
 // instruction database lists as neither read nor written is taken as read,
-// the conservative reading.
+// the conservative reading. A CALL may read any register and overwrites all.
 func familyEffects(ins *ir.Instruction) famEffects {
 	var e famEffects
+	if ins.Opcode == "CALL" {
+		all := uint16(1<<numFamilies-1) &^ (1 << reg.RSP.PhysicalIndex())
+		return famEffects{uses: all, defs: all, implicit: all}
+	}
 	for _, op := range ins.Operands {
 		for _, r := range operand.Registers(op) {
 			if f := coalesceFamily(r); f >= 0 {

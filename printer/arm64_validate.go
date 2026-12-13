@@ -34,7 +34,7 @@ import (
 // distinct x86 registers are distinct arm64 registers), and a renamed family
 // the instruction also touches implicitly (renaming reaches only explicit
 // operands).
-func validateCoalesce(nodes []ir.Node, slotReg map[int]string, plan coalescePlan, excluded map[int]bool) error {
+func validateCoalesce(nodes []ir.Node, slotReg map[int]string, calls callPlan, plan coalescePlan, excluded map[int]bool) error {
 	if err := checkPlanShape(nodes, slotReg, plan, excluded); err != nil {
 		return err
 	}
@@ -43,6 +43,9 @@ func validateCoalesce(nodes []ir.Node, slotReg map[int]string, plan coalescePlan
 	}
 	g, ok := buildCFG(nodes)
 	if !ok {
+		if hasCall(nodes) {
+			return errors.New("slots promoted over a call in a function whose control flow cannot be followed")
+		}
 		if plan != nil {
 			return errors.New("coalescing planned for a function whose control flow cannot be followed")
 		}
@@ -55,7 +58,7 @@ func validateCoalesce(nodes []ir.Node, slotReg map[int]string, plan coalescePlan
 				g.ins[k].Opcode, g.node[k])
 		}
 	}
-	v := newValidator(g, slotReg, plan)
+	v := newValidator(g, slotReg, calls, plan)
 	return v.run()
 }
 
@@ -120,10 +123,12 @@ func checkRenames(ins *ir.Instruction, idx int, m map[int]string, slotRegs map[s
 type valState = []uint64
 
 // validator is the must-equality analysis of validateCoalesce. Variables are
-// register families 0-15, then promoted slots; locations are arm64 registers.
+// register families 0-15, then promoted slots; locations are arm64 registers
+// and the promoted slots' homes in the frame.
 type validator struct {
 	g       cfg
 	slotReg map[int]string
+	calls   callPlan
 	plan    coalescePlan
 	slotVar map[int]int // slot displacement -> variable
 	locs    []string
@@ -131,8 +136,8 @@ type validator struct {
 	init    valState
 }
 
-func newValidator(g cfg, slotReg map[int]string, plan coalescePlan) *validator {
-	v := &validator{g: g, slotReg: slotReg, plan: plan, slotVar: map[int]int{}, locIdx: map[string]int{}}
+func newValidator(g cfg, slotReg map[int]string, calls callPlan, plan coalescePlan) *validator {
+	v := &validator{g: g, slotReg: slotReg, calls: calls, plan: plan, slotVar: map[int]int{}, locIdx: map[string]int{}}
 	for f := 0; f < numFamilies; f++ {
 		if name, ok := armReg[reg.Index(f)]; ok {
 			v.loc(name)
@@ -146,6 +151,7 @@ func newValidator(g cfg, slotReg map[int]string, plan coalescePlan) *validator {
 	for i, d := range disps {
 		v.slotVar[d] = numFamilies + i
 		v.loc(slotReg[d])
+		v.loc(homeLoc(d))
 	}
 	v.init = make(valState, len(v.locs))
 	for f := 0; f < numFamilies; f++ {
@@ -155,9 +161,13 @@ func newValidator(g cfg, slotReg map[int]string, plan coalescePlan) *validator {
 	}
 	for d, sv := range v.slotVar {
 		v.init[v.locIdx[slotReg[d]]] |= 1 << sv
+		v.init[v.locIdx[homeLoc(d)]] |= 1 << sv
 	}
 	return v
 }
+
+// homeLoc names the location that is slot d's place in the frame.
+func homeLoc(d int) string { return fmt.Sprintf("%d(SP)", d) }
 
 // loc returns the index of location name, adding it if new.
 func (v *validator) loc(name string) int {
@@ -312,6 +322,9 @@ func (v *validator) write(k int, e famEffects, in valState, slotDef int, cp copy
 // for a read that would see the wrong value.
 func (v *validator) transfer(k int, in valState) (valState, error) {
 	ins := v.g.ins[k]
+	if ins.Opcode == "CALL" {
+		return v.call(v.calls[v.g.node[k]], in)
+	}
 	e := familyEffects(ins)
 	for f := range v.plan[v.g.node[k]] {
 		if e.implicit&(1<<f) != 0 {
@@ -331,6 +344,40 @@ func (v *validator) transfer(k int, in valState) (valState, error) {
 		return nil, err
 	}
 	return v.write(k, e, in, slotDef, cp), nil
+}
+
+// call applies a CALL. The callee may read every register family, from the
+// register of its own, and every slot, from its home, and gives
+// every register and slot a new value: for the register families an undefined
+// one, as at entry, and for the slots one that only their homes hold.
+func (v *validator) call(s callSpill, in valState) (valState, error) {
+	saved := map[int]bool{}
+	for _, d := range s.save {
+		if in[v.locIdx[v.slotReg[d]]]&(1<<v.slotVar[d]) == 0 {
+			return nil, fmt.Errorf("saves slot %d from %s, which does not hold it", d, v.slotReg[d])
+		}
+		saved[d] = true
+	}
+	out := make(valState, len(in))
+	for f := 0; f < numFamilies; f++ {
+		if name, ok := armReg[reg.Index(f)]; ok {
+			if in[v.locIdx[name]]&(1<<f) == 0 {
+				return nil, fmt.Errorf("family %d may be an argument, but %s does not hold it", f, name)
+			}
+			out[v.locIdx[name]] = 1 << f
+		}
+	}
+	for d, sv := range v.slotVar {
+		home := v.locIdx[homeLoc(d)]
+		if !saved[d] && in[home]&(1<<sv) == 0 {
+			return nil, fmt.Errorf("does not save slot %d, whose value is only in %s", d, v.slotReg[d])
+		}
+		out[home] = 1 << sv
+	}
+	for _, d := range s.reload {
+		out[v.locIdx[v.slotReg[d]]] = 1 << v.slotVar[d]
+	}
+	return out, nil
 }
 
 // meet intersects s into cur; nil is "not yet reached" (top).

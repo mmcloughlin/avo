@@ -11261,3 +11261,101 @@ maddloop:
 	MOVQ  R8, b+32(FP)
 	MOVQ  R9, c+40(FP)
 	RET
+
+// func CallMove(dst *byte, src *byte, n int, reps int, x uint64) uint64
+TEXT ·CallMove(SB), NOSPLIT, $48-48
+	MOVQ dst+0(FP), AX
+	MOVQ AX, 24(SP)
+	MOVQ reps+24(FP), AX
+	MOVQ AX, 32(SP)
+	MOVQ x+32(FP), AX
+	MOVQ AX, 40(SP)
+
+callMoveLoop:
+	MOVQ   n+16(FP), CX
+	MOVQ   24(SP), AX
+	MOVQ   AX, (SP)
+	MOVQ   src+8(FP), DX
+	MOVQ   DX, 8(SP)
+	MOVQ   CX, 16(SP)
+	ADDQ   CX, AX
+	MOVQ   AX, 24(SP)
+	CALL   runtime·memmove(SB)
+	MOVQ   40(SP), AX
+	IMUL3Q $0x0000001f, AX, AX
+	INCQ   AX
+	MOVQ   AX, 40(SP)
+	DECQ   32(SP)
+	JNE    callMoveLoop
+	MOVQ   AX, ret+40(FP)
+	RET
+
+// func CallSub(x uint64, y uint64) uint64
+TEXT ·CallSub(SB), NOSPLIT, $24-24
+	MOVQ x+0(FP), AX
+	MOVQ AX, (SP)
+	MOVQ y+8(FP), AX
+	MOVQ AX, 8(SP)
+	CALL ·Sub(SB)
+	MOVQ x+0(FP), AX
+	MOVQ 16(SP), CX
+	XORQ AX, CX
+	MOVQ CX, ret+16(FP)
+	RET
+
+// func CallChain(x uint64, y uint64, n int) uint64
+TEXT ·CallChain(SB), NOSPLIT, $32-32
+	MOVQ x+0(FP), AX
+	MOVQ AX, (SP)
+	MOVQ n+16(FP), AX
+	MOVQ AX, 24(SP)
+
+callChainLoop:
+	MOVQ y+8(FP), AX
+	MOVQ $0x00000005, CX
+
+callChainInner:
+	ADDQ AX, (SP)
+	XORQ CX, (SP)
+	DECQ CX
+	JNE  callChainInner
+	MOVQ AX, 8(SP)
+	CALL ·Sub(SB)
+	MOVQ 16(SP), AX
+	MOVQ AX, (SP)
+	DECQ 24(SP)
+	JNE  callChainLoop
+	MOVQ (SP), AX
+	MOVQ AX, ret+24(FP)
+	RET
+
+// func CallRegisters(x uint64, y uint64, z uint64) uint64
+TEXT ·CallRegisters(SB), NOSPLIT, $24-32
+	MOVQ  x+0(FP), AX
+	MOVQ  AX, 8(SP)
+	ADDQ  $0x00000003, 8(SP)
+	ADDQ  $0x00000003, 8(SP)
+	ADDQ  $0x00000003, 8(SP)
+	MOVQ  y+8(FP), BX
+	MOVQ  z+16(FP), SI
+	MOVQ  BX, DX
+	IMULQ BX, SI
+	ADDQ  SI, DX
+	MOVQ  BX, CX
+	SHLQ  CL, DX
+	MOVQ  DX, 16(SP)
+	CALL  ·mixRegisters(SB)
+	MOVQ  (SP), CX
+	ADDQ  8(SP), CX
+	ADDQ  16(SP), CX
+	MOVQ  CX, ret+24(FP)
+	RET
+
+// func mixRegisters() uint64
+TEXT ·mixRegisters(SB), NOSPLIT, $0-8
+	IMUL3Q $0x0000001f, AX, AX
+	ADDQ   CX, AX
+	IMUL3Q $0x0000001f, AX, AX
+	ADDQ   SI, AX
+	MOVQ   AX, ret+0(FP)
+	RET

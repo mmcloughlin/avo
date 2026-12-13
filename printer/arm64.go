@@ -54,6 +54,10 @@ type arm64 struct {
 	cfg Config
 	prnt.Generator
 
+	// defined maps the name of each function in the file being printed to the
+	// function emitted for it: itself, or its twin if it is skipped.
+	defined map[string]*ir.Function
+
 	// pending buffers lowered instructions (opcode, operands) so a block can be
 	// flushed with operands column-aligned, matching the goasm printer (and thus
 	// asmfmt). clear tracks whether a blank line is already present.
@@ -101,6 +105,11 @@ type arm64 struct {
 	// their own.
 	coalesce coalescePlan
 	renames  map[int]string
+
+	// calls is what the current function's calls do with promoted slots, and
+	// spill its entry for the instruction being lowered.
+	calls callPlan
+	spill callSpill
 }
 
 // NewARM64Asm constructs a printer for writing Go arm64 assembly files by
@@ -136,7 +145,7 @@ func NewARM64Asm(cfg Config) Printer { return &arm64{cfg: cfg} }
 // armReg maps an x86 physical GP register index to an arm64 register name.
 // x86 indices: 0=AX 1=CX 2=DX 3=BX 4=SP 5=BP 6=SI 7=DI 8..15=R8..R15.
 // RSP (4) is never allocated by avo. All targets are arm64 caller-saved
-// registers (R0-R17, excluding R18), so the lowered leaf functions need no
+// registers (R0-R17, excluding R18), so the lowered functions need no
 // callee-save prologue.
 var armReg = map[reg.Index]string{
 	0: "R0", 1: "R1", 2: "R2", 3: "R3", 5: "R4",
@@ -161,10 +170,10 @@ const (
 // scratch register for linker-inserted trampolines, which exist only at call
 // sites; R18 (the platform register, which darwin/arm64 reserves), R27
 // (REGTMP) and R28 (g) are never used. The lowering may clobber all of them
-// without save/restore: promotion is refused for any function containing a
-// CALL, and Go's ABI treats every integer register except g as clobbered
-// across the call into these leaves, exactly as the existing lowering already
-// assumes for R0-R16. R17 comes last so it is the ninth choice.
+// without save/restore: planCalls assumes nothing in them survives a CALL, and
+// Go's ABI treats every integer register except g as clobbered across the call
+// into these functions, exactly as the existing lowering already assumes for
+// R0-R16. R17 comes last so it is the ninth choice.
 var promoRegs = []string{"R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R17"}
 
 // frameSlot reports whether op is a plain frame operand, disp(SP) through the
@@ -321,9 +330,10 @@ func frameAccessWidth(opcode string) (width int, ok bool) {
 // disqualifies it. Promotion is refused for the whole function when frame
 // memory could be reached in a way this analysis cannot see: an indexed or
 // symbol-based SP operand, an address of the frame (LEAQ) or SP read as a
-// value, an access of unknown width or outside the frame, a CALL, or a
-// push/pop. The most-referenced eligible slots get registers from promoRegs;
-// the rest stay on the stack. A slot is
+// value, an access of unknown width or outside the frame, or a push/pop. Around
+// a CALL, slots are saved and reloaded as needed (see planCalls). The
+// most-referenced eligible slots get registers from promoRegs, unless calls
+// would cost as much as promotion saves; the rest stay on the stack. A slot is
 // written before it is read, so no entry initialization is needed. Returns nil
 // when promotion is disabled or nothing qualifies.
 func (p *arm64) stackSlotPromotions(f *ir.Function) map[int]string {
@@ -342,8 +352,19 @@ func (p *arm64) stackSlotPromotions(f *ir.Function) map[int]string {
 			return nil
 		}
 	}
-	return rankSlots(accesses)
+	if !hasCall(f.Nodes) {
+		return rankSlots(accesses, func(int) int { return 0 })
+	}
+	g, ok := buildCFG(f.Nodes)
+	if !ok {
+		return nil
+	}
+	depth := loopDepths(f.Nodes)
+	return rankSlots(accesses, func(d int) int { return callCost(g, d, depth) })
 }
+
+// refWeight is the weight of a frame reference inside depth loops.
+func refWeight(depth int) int { return 1 << (4 * min(depth, 3)) }
 
 // frameAccess is one access to frame memory: its byte range, whether it is a
 // clean whole-slot access (slotEffect), and its ranking weight.
@@ -364,13 +385,13 @@ func frameAccesses(f *ir.Function) ([]frameAccess, bool) {
 			continue
 		}
 		switch in.Opcode {
-		case "CALL", "PUSHQ", "PUSHL", "PUSHW", "PUSHFQ", "POPQ", "POPL", "POPW", "POPFQ":
-			// A callee may clobber the promoted registers; a push or pop moves
-			// SP implicitly, so a later disp(SP) names different bytes.
+		case "PUSHQ", "PUSHL", "PUSHW", "PUSHFQ", "POPQ", "POPL", "POPW", "POPFQ":
+			// These move SP implicitly, so a later disp(SP) names different
+			// bytes.
 			return nil, false
 		}
 		if su, clean := slotEffect(in); clean {
-			accesses = append(accesses, frameAccess{su.disp, 8, true, 1 << (4 * min(depth[idx], 3))})
+			accesses = append(accesses, frameAccess{su.disp, 8, true, refWeight(depth[idx])})
 			continue
 		}
 		more, ok := uncleanFrameAccesses(in)
@@ -409,9 +430,10 @@ func uncleanFrameAccesses(in *ir.Instruction) ([]frameAccess, bool) {
 // rankSlots picks the slots to promote. A slot is eligible if every access
 // overlapping it is a clean access at exactly its displacement. Eligible slots
 // are ranked by reference count, a reference inside k loops counting 16^k, so
-// the hottest win the scarce registers; ties break by displacement for
+// the hottest win the scarce registers, less the cost of keeping the slot in a
+// register over calls; ties break by displacement for
 // deterministic output.
-func rankSlots(accesses []frameAccess) map[int]string {
+func rankSlots(accesses []frameAccess, cost func(d int) int) map[int]string {
 	counts := map[int]int{}
 	for _, a := range accesses {
 		if a.clean {
@@ -423,7 +445,10 @@ func rankSlots(accesses []frameAccess) map[int]string {
 	}
 	var elig []slot
 	for d, c := range counts {
-		if slotEligible(d, accesses) {
+		if !slotEligible(d, accesses) {
+			continue
+		}
+		if c -= cost(d); c > 0 {
 			elig = append(elig, slot{d, c})
 		}
 	}
@@ -547,6 +572,7 @@ func (p *arm64) promoted(op operand.Op) (string, bool) {
 func (p *arm64) Print(f *ir.File) ([]byte, error) {
 	p.header(f)
 	twins := collectTwins(f)
+	p.defined = p.emittedFunctions(f, twins)
 	for _, s := range f.Sections {
 		switch s := s.(type) {
 		case *ir.Function:
@@ -618,6 +644,32 @@ func collectTwins(f *ir.File) map[string]twinPair {
 	return twins
 }
 
+// skipped reports whether the function of the given name is not emitted, in
+// favor of its twin.
+func (p *arm64) skipped(name string, twins map[string]twinPair) bool {
+	t := twins[logicalName(name)]
+	return t.generic && t.bmi2 && strings.Contains(name, "bmi2") != p.cfg.ARM64PreferBMI2
+}
+
+// emittedFunctions maps the name of each function in f to the function emitted
+// for it.
+func (p *arm64) emittedFunctions(f *ir.File, twins map[string]twinPair) map[string]*ir.Function {
+	emitted := make(map[string]*ir.Function) // by logical name
+	for _, fn := range f.Functions() {
+		if !p.skipped(fn.Name, twins) {
+			emitted[logicalName(fn.Name)] = fn
+		}
+	}
+	defined := make(map[string]*ir.Function)
+	for _, fn := range f.Functions() {
+		defined[fn.Name] = fn
+		if p.skipped(fn.Name, twins) {
+			defined[fn.Name] = emitted[logicalName(fn.Name)]
+		}
+	}
+	return defined
+}
+
 func (p *arm64) header(f *ir.File) {
 	p.Comment(p.cfg.GeneratedWarning())
 	p.Comment("EXPERIMENTAL arm64 output lowered from an amd64 avo program.")
@@ -679,7 +731,7 @@ func (p *arm64) function(f *ir.Function, twins map[string]twinPair) {
 	// this is a measure-and-choose knob, not a default preference. A function
 	// with only one variant (no twin to choose between) is always lowered.
 	isBMI2 := strings.Contains(f.Name, "bmi2")
-	if t := twins[logicalName(f.Name)]; t.generic && t.bmi2 && isBMI2 != p.cfg.ARM64PreferBMI2 {
+	if p.skipped(f.Name, twins) {
 		p.NL()
 		label := "generic"
 		if p.cfg.ARM64PreferBMI2 {
@@ -689,6 +741,10 @@ func (p *arm64) function(f *ir.Function, twins map[string]twinPair) {
 		return
 	}
 	name := arm64Name(f.Name)
+	if err := checkCalls(f); err != nil {
+		p.AddError(err)
+		return
+	}
 
 	p.NL()
 	p.Comment(f.Stub())
@@ -713,8 +769,9 @@ func (p *arm64) function(f *ir.Function, twins map[string]twinPair) {
 	}
 	p.slotReg = p.stackSlotPromotions(f)
 	groups := a.foldGroups(nodes)
-	p.coalesce = coalesceSlots(nodes, p.slotReg, groups)
-	if err := validateCoalesce(nodes, p.slotReg, p.coalesce, groups); err != nil {
+	p.calls = callsFor(nodes, p.slotReg)
+	p.coalesce = coalesceSlots(nodes, p.slotReg, p.calls, groups)
+	if err := validateCoalesce(nodes, p.slotReg, p.calls, p.coalesce, groups); err != nil {
 		panic(fmt.Sprintf("arm64: %s: stack-slot promotion failed validation: %v", f.Name, err))
 	}
 	p.constOK = false
@@ -739,6 +796,7 @@ func (p *arm64) function(f *ir.Function, twins map[string]twinPair) {
 	}
 	p.flush()
 	p.slotReg = nil
+	p.calls = nil
 	p.coalesce = nil
 }
 
@@ -853,6 +911,7 @@ func (p *arm64) emitNode(nodes []ir.Node, idx int, a functionAnalysis) {
 		p.inProducer, p.producerOp, p.writerCount = a.setflags[idx], n.Opcode, 0
 		p.shift = a.shifts[idx]
 		p.renames = p.coalesce[idx]
+		p.spill = p.calls[idx]
 		switch {
 		case n.Opcode == "JMP":
 			// Only a label target is translatable. A register or memory
@@ -943,6 +1002,7 @@ var arm64WritesNZCV = map[string]bool{
 	"ANDS": true, "ANDSW": true,
 	"CMP": true, "CMPW": true, "CMN": true, "CMNW": true,
 	"TST": true, "TSTW": true,
+	"CALL": true, // the callee may
 
 	// Data movement and arithmetic: no flag effects.
 	"ADD": false, "ADDW": false, "SUB": false, "SUBW": false,
@@ -1834,6 +1894,9 @@ func (p *arm64) lowerMiscOp(i *ir.Instruction, ops []operand.Op) bool {
 		// next (see shiftFolds and setccFolds). Either way it precedes the same
 		// label, which is what alignment is normally for.
 		p.emitf("PCALIGN %s", ops[0].Asm())
+
+	case "CALL":
+		p.lowerCall(ops[0].Asm(), p.spill)
 
 	case "LEAQ":
 		p.lowerLEA(ops[0].(operand.Mem), p.operandReg(ops[1]))
@@ -3729,8 +3792,11 @@ func isFullGP(op operand.Op) bool {
 
 // readsFamily reports whether ins reads any register of the given family,
 // including through a memory operand's base or index and through implicit
-// operands.
+// operands. The callee of a CALL may read any.
 func readsFamily(ins *ir.Instruction, family int) bool {
+	if ins.Opcode == "CALL" {
+		return true
+	}
 	for _, r := range ins.InputRegisters() {
 		if regFamily(r) == family {
 			return true

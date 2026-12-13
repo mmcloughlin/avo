@@ -46,12 +46,14 @@ type Config struct {
 	// registers, turning per-access loads/stores in the hot path into register
 	// moves. A slot is promoted only if every access overlapping its bytes is a
 	// whole 8-byte MOVQ at its displacement, and not at all in a function that
-	// takes the frame's address, indexes into it, calls out, or touches it with
-	// an instruction of unknown width; see stackSlotPromotions. Off by default
-	// so the transform is opt-in per generator -- measure before setting this. It is a real win on Cortex-A72 (-1.46%
-	// geomean, up to -6.9%, on klauspost/compress's zstd sequence decoder) but
-	// a wash to a slight regression (+0.2% to +0.4% geomean) on both Neoverse
-	// N1 and V2, so the benefit does not generalize across arm64 cores.
+	// takes the frame's address, indexes into it, or touches it with an
+	// instruction of unknown width; see stackSlotPromotions. Around a CALL,
+	// promoted slots are saved to the frame and reloaded as needed. Off by
+	// default so the transform is opt-in per generator -- measure before setting
+	// this. It is a real win on Cortex-A72 (-1.46% geomean, up to -6.9%, on
+	// klauspost/compress's zstd sequence decoder) but a wash to a slight
+	// regression (+0.2% to +0.4% geomean) on both Neoverse N1 and V2, so the
+	// benefit does not generalize across arm64 cores.
 	ARM64PromoteStackSlots bool
 
 	// ARM64PairVectorMoves enables the EXPERIMENTAL arm64 lowering printer's

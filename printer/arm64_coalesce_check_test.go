@@ -24,7 +24,7 @@ var (
 // TestCoalesceValidatorSound is a bounded model check of validateCoalesce,
 // the trusted half of stack-slot coalescing. It generates small programs over
 // three register families and two promoted slots (copies, ALU operations,
-// slot ALU operations, branches and loops), and for each hands the validator
+// slot ALU operations, calls, branches and loops), and for each hands the validator
 // the planner's plan, mutations of it, and random plans. Whenever the
 // validator accepts a plan, an abstract execution of the renamed program must
 // agree with the original on every path up to a step bound: every read sees
@@ -41,7 +41,7 @@ func TestCoalesceValidatorSound(t *testing.T) {
 		n /= 10
 	}
 	r := rand.New(rand.NewSource(*coalesceCheckSeed))
-	var stats struct{ programs, plannerFolds, accepted, rejected int }
+	var stats struct{ programs, plannerFolds, spills, accepted, rejected int }
 	for i := 0; i < n; i++ {
 		fn, desc := randomSlotProgram(r)
 		c, ok := coalesceCaseFor(fn)
@@ -49,29 +49,32 @@ func TestCoalesceValidatorSound(t *testing.T) {
 			continue
 		}
 		stats.programs++
-		if err := validateCoalesce(c.nodes, c.slotReg, c.plan, c.excluded); err != nil {
+		if err := validateCoalesce(c.nodes, c.slotReg, c.calls, c.plan, c.excluded); err != nil {
 			t.Fatalf("planner plan rejected: %v\n%s", err, desc)
 		}
 		if c.plan != nil {
 			stats.plannerFolds++
 		}
-		if bad := checkPlan(c, c.plan); bad != "" {
+		for _, s := range c.calls {
+			stats.spills += len(s.save) + len(s.reload)
+		}
+		if bad := checkPlan(c, c.calls, c.plan); bad != "" {
 			t.Fatalf("planner plan miscompiles: %s\nplan %v\n%s", bad, c.plan, desc)
 		}
 		for j := 0; j < 40; j++ {
-			plan := randomPlan(r, c)
-			if validateCoalesce(c.nodes, c.slotReg, plan, c.excluded) != nil {
+			plan, calls := randomPlan(r, c), randomCalls(r, c.calls)
+			if validateCoalesce(c.nodes, c.slotReg, calls, plan, c.excluded) != nil {
 				stats.rejected++
 				continue
 			}
 			stats.accepted++
-			if bad := checkPlan(c, plan); bad != "" {
-				t.Fatalf("validator accepted a wrong plan: %s\nplan %v\n%s", bad, plan, desc)
+			if bad := checkPlan(c, calls, plan); bad != "" {
+				t.Fatalf("validator accepted a wrong plan: %s\nplan %v, calls %v\n%s", bad, plan, calls, desc)
 			}
 		}
 	}
-	t.Logf("%d programs (%d with planner folds); random plans: %d accepted and checked, %d rejected",
-		stats.programs, stats.plannerFolds, stats.accepted, stats.rejected)
+	t.Logf("%d programs (%d with planner folds, %d saves and reloads); random plans: %d accepted and checked, %d rejected",
+		stats.programs, stats.plannerFolds, stats.spills, stats.accepted, stats.rejected)
 	if stats.accepted < stats.programs {
 		t.Errorf("too few accepted random plans (%d) for the check to mean much", stats.accepted)
 	}
@@ -99,12 +102,16 @@ func randomSlotProgram(r *rand.Rand) (*ir.Function, string) {
 	}
 	g := func() reg.Physical { return checkRegs[r.Intn(len(checkRegs))] }
 	s := func() operand.Mem { return slots[r.Intn(len(slots))] }
+	calls := r.Intn(2) == 0
+	define := func(v int) {
+		for i, x := range checkRegs {
+			add(x86.MOVQ(operand.U32(uint64(v+i)), x))
+		}
+	}
 	// Usually define everything first; sometimes leave values to come from
 	// the caller.
 	if r.Intn(4) != 0 {
-		for i, x := range checkRegs {
-			add(x86.MOVQ(operand.U32(uint64(i+1)), x))
-		}
+		define(1)
 	}
 	if r.Intn(3) != 0 {
 		for i, m := range slots {
@@ -129,6 +136,12 @@ func randomSlotProgram(r *rand.Rand) (*ir.Function, string) {
 		}
 		if k == length {
 			break
+		}
+		if calls && r.Intn(5) == 0 {
+			// Nothing in a register survives; see checkCalls.
+			add(x86.CALL(operand.LabelRef("f(SB)")))
+			define(k)
+			continue
 		}
 		switch r.Intn(13) {
 		case 0:
@@ -178,7 +191,8 @@ func coalesceCaseFor(fn *ir.Function) (coalesceCase, bool) {
 		return c, false
 	}
 	c.excluded = analyzeFunction(fn.Nodes).foldGroups(fn.Nodes)
-	c.plan = coalesceSlots(c.nodes, c.slotReg, c.excluded)
+	c.calls = callsFor(c.nodes, c.slotReg)
+	c.plan = coalesceSlots(c.nodes, c.slotReg, c.calls, c.excluded)
 	return c, true
 }
 
@@ -237,21 +251,44 @@ func randomPlan(r *rand.Rand, c coalesceCase) coalescePlan {
 	return p
 }
 
+// randomCalls returns the planner's call plan, half the time with some saves
+// and reloads left out.
+func randomCalls(r *rand.Rand, calls callPlan) callPlan {
+	if r.Intn(2) == 0 {
+		return calls
+	}
+	drop := func(slots []int) []int {
+		var kept []int
+		for _, d := range slots {
+			if r.Intn(4) != 0 {
+				kept = append(kept, d)
+			}
+		}
+		return kept
+	}
+	p := callPlan{}
+	for _, idx := range sortedKeys(calls) {
+		p[idx] = callSpill{drop(calls[idx].save), drop(calls[idx].reload)}
+	}
+	return p
+}
+
 // checkPlan executes the original and renamed programs side by side over
 // every path of at most maxSteps instructions, returning a description of the
 // first read that disagrees, or "".
-func checkPlan(c coalesceCase, plan coalescePlan) string {
+func checkPlan(c coalesceCase, calls callPlan, plan coalescePlan) string {
 	g, ok := buildCFG(c.nodes)
 	if !ok {
 		return ""
 	}
-	pc := &planChecker{c: c, plan: plan, g: g, budget: 20000}
+	pc := &planChecker{c: c, calls: calls, plan: plan, g: g, budget: 20000}
 	pc.walk(0, 0, pc.initial())
 	return pc.bad
 }
 
 // checkWorld is one execution state: the original program's variables ("f<n>"
-// for a family, "s<disp>" for a slot) and the renamed program's registers.
+// for a family, "s<disp>" for a slot) and the renamed program's registers and
+// slot homes ("h<disp>").
 type checkWorld struct {
 	vars map[string]uint64
 	locs map[string]uint64
@@ -263,6 +300,7 @@ type checkRef struct{ v, l string }
 // planChecker walks paths for checkPlan.
 type planChecker struct {
 	c      coalesceCase
+	calls  callPlan
 	plan   coalescePlan
 	g      cfg
 	bad    string
@@ -291,6 +329,7 @@ func (pc *planChecker) initial() checkWorld {
 		v := uint64(2000 + d)
 		w.vars[fmt.Sprintf("s%d", d)] = v
 		w.locs[r] = v
+		w.locs[fmt.Sprintf("h%d", d)] = v
 	}
 	return w
 }
@@ -343,6 +382,9 @@ func aliased(reads, writes []checkRef) string {
 // false after recording a disagreement.
 func (pc *planChecker) step(k int, w checkWorld) (checkWorld, bool) {
 	ins := pc.g.ins[k]
+	if ins.Opcode == "CALL" {
+		return pc.call(k, w)
+	}
 	reads, writes := pc.refs(k)
 	if ins.Opcode != "MOVQ" {
 		if d := aliased(reads, writes); d != "" {
@@ -367,6 +409,50 @@ func (pc *planChecker) step(k int, w checkWorld) (checkWorld, bool) {
 		}
 		nw.vars[x.v] = v
 		nw.locs[x.l] = v
+	}
+	return nw, true
+}
+
+// call executes a CALL whose callee reads every register, and every slot in
+// memory, and then
+// changes every slot and register.
+func (pc *planChecker) call(k int, w checkWorld) (checkWorld, bool) {
+	nw := checkWorld{vars: maps.Clone(w.vars), locs: maps.Clone(w.locs)}
+	s := pc.calls[pc.g.node[k]]
+	for _, d := range s.save {
+		nw.locs[fmt.Sprintf("h%d", d)] = nw.locs[pc.c.slotReg[d]]
+	}
+	h := uint64(k+1) * 0x9e3779b97f4a7c15
+	for _, d := range sortedKeys(pc.c.slotReg) {
+		ov, rv := nw.vars[fmt.Sprintf("s%d", d)], nw.locs[fmt.Sprintf("h%d", d)]
+		if ov != rv {
+			pc.bad = fmt.Sprintf("instruction %d (CALL) reads slot %d=%d from memory, which holds %d", k, d, ov, rv)
+			return w, false
+		}
+		h = (h ^ ov) * 0x100000001b3
+	}
+	for f := 0; f < numFamilies; f++ {
+		if name, ok := armReg[reg.Index(f)]; ok {
+			ov, rv := w.vars[fmt.Sprintf("f%d", f)], w.locs[name]
+			if ov != rv {
+				pc.bad = fmt.Sprintf("instruction %d (CALL) reads f%d=%d from %s, which holds %d", k, f, ov, name, rv)
+				return w, false
+			}
+			h = (h ^ ov) * 0x100000001b3
+		}
+	}
+	for f := 0; f < numFamilies; f++ {
+		if name, ok := armReg[reg.Index(f)]; ok {
+			nw.vars[fmt.Sprintf("f%d", f)], nw.locs[name] = h+uint64(f), h+uint64(f)
+		}
+	}
+	for d, r := range pc.c.slotReg {
+		v := h + uint64(100+d)
+		nw.vars[fmt.Sprintf("s%d", d)], nw.locs[fmt.Sprintf("h%d", d)] = v, v
+		nw.locs[r] = ^v // what the callee left there
+	}
+	for _, d := range s.reload {
+		nw.locs[pc.c.slotReg[d]] = nw.locs[fmt.Sprintf("h%d", d)]
 	}
 	return nw, true
 }
