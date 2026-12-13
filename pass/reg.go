@@ -119,6 +119,7 @@ func AllocateRegisters(fn *ir.Function) error {
 			out.DiscardRegister(d)
 			as[k].AddInterferenceSet(d, out)
 		}
+		separateHighBytes(i, as)
 	}
 
 	// Execute register allocation.
