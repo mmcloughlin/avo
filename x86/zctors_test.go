@@ -3302,9 +3302,6 @@ func TestMOVBWZXValidFormsNoError(t *testing.T) {
 }
 
 func TestMOVDValidFormsNoError(t *testing.T) {
-	if _, err := MOVD(opm32, opxmm); err != nil {
-		t.Fatal(err)
-	}
 	if _, err := MOVD(opm64, opxmm); err != nil {
 		t.Fatal(err)
 	}
@@ -3312,9 +3309,6 @@ func TestMOVDValidFormsNoError(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := MOVD(opr64, opxmm); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := MOVD(opxmm, opm32); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := MOVD(opxmm, opm64); err != nil {
@@ -3359,9 +3353,6 @@ func TestMOVDDUPValidFormsNoError(t *testing.T) {
 }
 
 func TestMOVDQ2QValidFormsNoError(t *testing.T) {
-	if _, err := MOVDQ2Q(opm32, opxmm); err != nil {
-		t.Fatal(err)
-	}
 	if _, err := MOVDQ2Q(opm64, opxmm); err != nil {
 		t.Fatal(err)
 	}
@@ -3369,9 +3360,6 @@ func TestMOVDQ2QValidFormsNoError(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := MOVDQ2Q(opr64, opxmm); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := MOVDQ2Q(opxmm, opm32); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := MOVDQ2Q(opxmm, opm64); err != nil {
@@ -3431,6 +3419,18 @@ func TestMOVHPSValidFormsNoError(t *testing.T) {
 }
 
 func TestMOVLValidFormsNoError(t *testing.T) {
+	if _, err := MOVL(opm32, opxmm); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := MOVL(opr32, opxmm); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := MOVL(opxmm, opm32); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := MOVL(opxmm, opr32); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := MOVL(opimm32, opm32); err != nil {
 		t.Fatal(err)
 	}
@@ -3578,9 +3578,6 @@ func TestMOVOUValidFormsNoError(t *testing.T) {
 }
 
 func TestMOVQValidFormsNoError(t *testing.T) {
-	if _, err := MOVQ(opm32, opxmm); err != nil {
-		t.Fatal(err)
-	}
 	if _, err := MOVQ(opm64, opxmm); err != nil {
 		t.Fatal(err)
 	}
@@ -3588,9 +3585,6 @@ func TestMOVQValidFormsNoError(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := MOVQ(opr64, opxmm); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := MOVQ(opxmm, opm32); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := MOVQ(opxmm, opm64); err != nil {

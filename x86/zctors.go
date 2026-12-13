@@ -3442,15 +3442,13 @@ func MOVBWZX(mr, r operand.Op) (*intrep.Instruction, error) {
 	return build(opcMOVBWZX.Forms(), sffxs{}, []operand.Op{mr, r})
 }
 
-// MOVD: Move.
+// MOVD: Move 64 Bits (MOVL moves 32).
 //
 // Forms:
 //
-//	MOVD m32   xmm
 //	MOVD m64   xmm
 //	MOVD r32   xmm
 //	MOVD r64   xmm
-//	MOVD xmm   m32
 //	MOVD xmm   m64
 //	MOVD xmm   r32
 //	MOVD xmm   r64
@@ -3479,11 +3477,9 @@ func MOVDDUP(mx, x operand.Op) (*intrep.Instruction, error) {
 //
 // Forms:
 //
-//	MOVDQ2Q m32   xmm
 //	MOVDQ2Q m64   xmm
 //	MOVDQ2Q r32   xmm
 //	MOVDQ2Q r64   xmm
-//	MOVDQ2Q xmm   m32
 //	MOVDQ2Q xmm   m64
 //	MOVDQ2Q xmm   r32
 //	MOVDQ2Q xmm   r64
@@ -3531,13 +3527,17 @@ func MOVHPS(mx, mx1 operand.Op) (*intrep.Instruction, error) {
 //
 // Forms:
 //
+//	MOVL m32   xmm
+//	MOVL r32   xmm
+//	MOVL xmm   m32
+//	MOVL xmm   r32
 //	MOVL imm32 m32
 //	MOVL imm32 r32
 //	MOVL m32   r32
 //	MOVL r32   m32
 //	MOVL r32   r32
-func MOVL(imr, mr operand.Op) (*intrep.Instruction, error) {
-	return build(opcMOVL.Forms(), sffxs{}, []operand.Op{imr, mr})
+func MOVL(imrx, mrx operand.Op) (*intrep.Instruction, error) {
+	return build(opcMOVL.Forms(), sffxs{}, []operand.Op{imrx, mrx})
 }
 
 // MOVLHPS: Move Packed Single-Precision Floating-Point Values Low to High.
@@ -3706,11 +3706,9 @@ func MOVOU(mx, mx1 operand.Op) (*intrep.Instruction, error) {
 //
 // Forms:
 //
-//	MOVQ m32   xmm
 //	MOVQ m64   xmm
 //	MOVQ r32   xmm
 //	MOVQ r64   xmm
-//	MOVQ xmm   m32
 //	MOVQ xmm   m64
 //	MOVQ xmm   r32
 //	MOVQ xmm   r64

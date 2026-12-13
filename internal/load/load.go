@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -109,6 +110,7 @@ func (l *Loader) Load() ([]inst.Instruction, error) {
 		cpy.AliasOf = a.To
 		im[a.From] = &cpy
 	}
+	im["MOVD"].Summary = "Move 64 Bits (MOVL moves 32)"
 
 	// Dedupe forms.
 	for _, i := range im {
@@ -267,6 +269,21 @@ func (l Loader) gonames(f opcodesxml.Form) []string {
 	//
 	if f.GASName == "cvttsd2si" && s == 64 {
 		return []string{"CVTTSD2SQ"}
+	}
+
+	// Go's MOVD is an alias of MOVQ, which moves 64 bits from or to memory and
+	// general-purpose registers. The 32-bit move of vector registers is MOVL.
+	//
+	// Reference: https://github.com/golang/go/blob/go1.27.1/src/cmd/asm/internal/arch/arch.go
+	//
+	//		instructions["MOVD"] = x86.AMOVQ
+	//
+	// MOVD with a 32-bit register remains, since generators rely on it.
+	if f.GASName == "movd" && slices.ContainsFunc(f.Operands, func(op opcodesxml.Operand) bool { return op.Type == "m32" }) {
+		return []string{"MOVL"}
+	}
+	if f.GASName == "movd" && slices.ContainsFunc(f.Operands, func(op opcodesxml.Operand) bool { return op.Type == "r32" }) {
+		return []string{"MOVD", "MOVL"}
 	}
 
 	// Return alias if available.
