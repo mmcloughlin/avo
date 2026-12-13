@@ -373,8 +373,19 @@ func (l Loader) form(opcode string, f opcodesxml.Form) inst.Form {
 		Operands:         ops,
 		ImplicitOperands: implicits,
 		EncodingType:     enctype(f),
-		CancellingInputs: f.CancellingInputs,
+		CancellingInputs: f.CancellingInputs && !horizontal(opcode),
 	}
+}
+
+// horizontal reports whether opcode subtracts neighboring elements of the same
+// register from each other. Opcodes XML says that their inputs cancel if they are
+// the same register, as for other subtractions, but the result still depends on it.
+func horizontal(opcode string) bool {
+	switch strings.TrimPrefix(opcode, "V") {
+	case "PHSUBW", "PHSUBSW", "PHSUBD":
+		return true
+	}
+	return false
 }
 
 // operands maps Opcodes XML operands to avo format. Returned in Intel order.
