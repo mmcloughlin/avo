@@ -306,3 +306,20 @@ func TestZeroingHasMask(t *testing.T) {
 		}
 	}
 }
+
+// TestZeroingToRegister checks that no form zeroes elements in memory, which is
+// an invalid instruction.
+func TestZeroingToRegister(t *testing.T) {
+	for _, i := range inst.Instructions {
+		for _, f := range i.Forms {
+			if !f.Zeroing {
+				continue
+			}
+			for _, op := range f.Operands {
+				if op.Action.Write() && strings.HasPrefix(op.Type, "m") {
+					t.Errorf("%s %v zeroes memory", i.Opcode, f.Signature())
+				}
+			}
+		}
+	}
+}

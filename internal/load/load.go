@@ -571,6 +571,12 @@ func avx512zeroing(opcode string, f inst.Form) []inst.Form {
 	merging := f.Clone()
 	merging.Operands[idx].Action |= inst.R
 
+	// The opcodes database also has zeroing for memory, which the instruction
+	// set does not: such an instruction raises #UD.
+	if strings.HasPrefix(f.Operands[idx].Type, "m") {
+		return []inst.Form{merging}
+	}
+
 	zeroing := f.Clone()
 	zeroing.Zeroing = true
 
