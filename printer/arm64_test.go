@@ -621,8 +621,9 @@ func TestARM64PseudoSPLocalsOffset(t *testing.T) {
 	ctx := build.NewContext()
 	ctx.Function("locals")
 	ctx.SignatureExpr("func()")
-	ctx.MOVQ(reg.RAX, operand.Mem{Base: reg.StackPointer})          // avo local 0
-	ctx.MOVQ(operand.Mem{Base: reg.StackPointer, Disp: 8}, reg.RCX) // avo local 8
+	local := ctx.AllocLocal(16)
+	ctx.MOVQ(reg.RAX, local)           // avo local 0
+	ctx.MOVQ(local.Offset(8), reg.RCX) // avo local 8
 	ctx.RET()
 
 	out := printARM64(t, ctx, printer.NewGoRunConfig())
@@ -631,6 +632,49 @@ func TestARM64PseudoSPLocalsOffset(t *testing.T) {
 	}
 	if !strings.Contains(out, "8(RSP)") || !strings.Contains(out, "16(RSP)") {
 		t.Errorf("expected locals shifted to 8(RSP) and 16(RSP):\n%s", out)
+	}
+}
+
+// TestARM64FrameBounds checks that an access through the stack pointer has to
+// stay within the function's locals, as what is around them differs from x86.
+func TestARM64FrameBounds(t *testing.T) {
+	sp := func(disp int) operand.Mem { return operand.Mem{Base: reg.StackPointer, Disp: disp} }
+	cases := []struct {
+		name   string
+		locals int
+		add    func(*build.Context)
+		ok     bool
+	}{
+		{"LastSlot", 16, func(ctx *build.Context) { ctx.MOVQ(sp(8), reg.RAX) }, true},
+		{"LastByte", 16, func(ctx *build.Context) { ctx.MOVBQZX(sp(15), reg.RAX) }, true},
+		{"LastVector", 32, func(ctx *build.Context) { ctx.MOVOU(sp(16), reg.X0) }, true},
+		{"EndAddress", 16, func(ctx *build.Context) { ctx.LEAQ(sp(16), reg.RAX) }, true},
+		{"Indexed", 16, func(ctx *build.Context) { ctx.MOVQ(sp(0).Idx(reg.RAX, 8), reg.RAX) }, true},
+		{"ArgumentFrameless", 0, func(ctx *build.Context) { ctx.MOVQ(sp(8), reg.RAX) }, false},
+		{"Argument", 16, func(ctx *build.Context) { ctx.MOVQ(sp(32), reg.RAX) }, false},
+		{"ArgumentAddress", 16, func(ctx *build.Context) { ctx.LEAQ(sp(32), reg.RAX) }, false},
+		{"ReturnAddress", 16, func(ctx *build.Context) { ctx.MOVQ(sp(16), reg.RAX) }, false},
+		{"StraddlesEnd", 16, func(ctx *build.Context) { ctx.MOVQ(sp(12), reg.RAX) }, false},
+		{"VectorStraddlesEnd", 16, func(ctx *build.Context) { ctx.MOVOU(reg.X0, sp(8)) }, false},
+		{"BelowFrame", 16, func(ctx *build.Context) { ctx.MOVQ(reg.RAX, sp(-8)) }, false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			ctx := build.NewContext()
+			ctx.Function("bounds")
+			ctx.SignatureExpr("func(a, b uint64)")
+			if c.locals > 0 {
+				ctx.AllocLocal(c.locals)
+			}
+			c.add(ctx)
+			ctx.RET()
+			defer func() {
+				if r := recover(); (r == nil) != c.ok {
+					t.Errorf("panic %v; want one: %v", r, !c.ok)
+				}
+			}()
+			printARM64(t, ctx, printer.NewGoRunConfig())
+		})
 	}
 }
 
@@ -842,43 +886,6 @@ func TestARM64UnknownMnemonicRejected(t *testing.T) {
 	}
 }
 
-// TestARM64PromotionFrameBounds checks that stack-slot promotion only treats
-// displacements inside the function's frame as slots. Past the frame, disp(SP)
-// is the return address or a caller's argument, which a register that nothing
-// in the function writes cannot stand in for.
-func TestARM64PromotionFrameBounds(t *testing.T) {
-	cases := []struct {
-		name     string
-		disp     int
-		promoted bool
-	}{
-		{"in frame", 0, true},
-		{"past frame", 8, false},
-		{"negative", -8, false},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			ctx := build.NewContext()
-			ctx.Function("slots")
-			ctx.SignatureExpr("func() uint64")
-			local := ctx.AllocLocal(8)
-			slot := operand.Mem{Base: local.Base, Disp: c.disp}
-			x := reg.RAX
-			ctx.MOVQ(operand.U32(7), local)
-			ctx.MOVQ(slot, x)
-			ctx.Store(x, ctx.ReturnIndex(0))
-			ctx.RET()
-
-			cfg := printer.NewDefaultConfig()
-			cfg.ARM64PromoteStackSlots = true
-			out := printARM64(t, ctx, cfg)
-			if got := strings.Contains(out, "R19"); got != c.promoted {
-				t.Errorf("promoted = %v, want %v:\n%s", got, c.promoted, out)
-			}
-		})
-	}
-}
-
 // TestARM64PromotionRules pins stack-slot promotion's eligibility contract one
 // rule at a time. Every case starts from two clean slots (+0 and +8), each
 // written and read only by whole-slot MOVQs and so each promotable, then adds
@@ -932,9 +939,6 @@ func TestARM64PromotionRules(t *testing.T) {
 		}, 0},
 		{"symbol SP operand refuses the function", func(ctx *build.Context, s0, s8 operand.Mem) {
 			ctx.MOVQ(operand.Mem{Symbol: operand.Symbol{Name: "x"}, Base: s0.Base}, reg.RAX)
-		}, 0},
-		{"access past the frame refuses the function", func(ctx *build.Context, s0, s8 operand.Mem) {
-			ctx.MOVQ(operand.Mem{Base: s0.Base, Disp: 16}, reg.RAX)
 		}, 0},
 	}
 	for _, c := range cases {

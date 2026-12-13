@@ -705,6 +705,7 @@ func (p *arm64) function(f *ir.Function, twins map[string]twinPair) {
 
 	p.clear = true
 	nodes := f.Nodes
+	checkFrameBounds(f)
 	a := analyzeFunction(nodes)
 	if !p.cfg.ARM64PairVectorMoves {
 		a.vecPair = nil
@@ -1318,6 +1319,39 @@ func frameAdjust(m operand.Mem) operand.Mem {
 		m.Disp += pseudoSPLocalOffset
 	}
 	return m
+}
+
+// checkFrameBounds refuses accesses through the stack pointer that reach outside
+// the function's locals. What lies there differs between the architectures:
+// 8(SP) is the first argument of a frameless function on x86, but frameAdjust
+// would make it the second on arm64. Arguments have FP for this. Indexed
+// accesses pass, since nothing here knows where they land.
+func checkFrameBounds(f *ir.Function) {
+	for _, i := range f.Instructions() {
+		for _, op := range i.Operands {
+			d, ok := frameSlot(op)
+			if ok && (d < 0 || d+minFrameWidth(i.Opcode) > f.FrameBytes()) {
+				panic(fmt.Sprintf("arm64: %s: %s of %s is outside the %d bytes of locals; "+
+					"use AllocLocal for locals and FP for arguments", f.Name, i.Opcode, op.Asm(), f.FrameBytes()))
+			}
+		}
+	}
+}
+
+// minFrameWidth is the number of bytes opcode accesses through its memory
+// operand, or a lower bound if that is not known. LEA accesses none, so it may
+// also form the address of the end of the locals.
+func minFrameWidth(opcode string) int {
+	switch opcode {
+	case "LEAQ", "LEAL":
+		return 0
+	case "MOVUPS", "MOVOU", "MOVOA":
+		return 16
+	}
+	if w, ok := frameAccessWidth(opcode); ok {
+		return w
+	}
+	return 1
 }
 
 // memAsmW renders a memory operand for a scalar access of the given width in
