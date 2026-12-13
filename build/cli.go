@@ -72,7 +72,7 @@ func NewFlags(fs *flag.FlagSet) *Flags {
 
 	fs.StringVar(&f.pkg, "pkg", "", "package name (defaults to current directory name)")
 
-	goasm := newPrinterValue(printer.NewGoAsm, os.Stdout)
+	goasm := newPrinterValue(printer.NewGoAsm, nopwritecloser{os.Stdout})
 	fs.Var(goasm, "out", "assembly output")
 	f.printers = append(f.printers, goasm)
 
