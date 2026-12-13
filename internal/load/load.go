@@ -349,6 +349,10 @@ func (l Loader) form(opcode string, f opcodesxml.Form) inst.Form {
 	//
 	case "SHA1RNDS4", "EXTRACTPS":
 		ops[0].Type = "imm2u"
+
+	// Opcodes XML omits that these read their destination.
+	case "AESDEC", "AESDECLAST", "PSIGNB", "PSIGNW", "PSIGND":
+		ops[1].Action |= inst.R
 	}
 
 	// Extract implicit operands.
@@ -357,6 +361,21 @@ func (l Loader) form(opcode string, f opcodesxml.Form) inst.Form {
 		implicits = append(implicits, inst.ImplicitOperand{
 			Register: implicit.ID,
 			Action:   inst.ActionFromReadWrite(implicit.Input, implicit.Output),
+		})
+	}
+
+	// Opcodes XML omits the accumulator of CMPXCHG, which is compared with the
+	// destination and written if they differ.
+	accumulators := map[string]string{
+		"CMPXCHGB": "al",
+		"CMPXCHGW": "ax",
+		"CMPXCHGL": "eax",
+		"CMPXCHGQ": "rax",
+	}
+	if r, ok := accumulators[opcode]; ok {
+		implicits = append(implicits, inst.ImplicitOperand{
+			Register: r,
+			Action:   inst.R | inst.W,
 		})
 	}
 
