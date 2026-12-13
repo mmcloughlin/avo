@@ -19341,32 +19341,26 @@ func VCOMPRESSPD(ops ...operand.Op) { ctx.VCOMPRESSPD(ops...) }
 //
 // Forms:
 //
-//	VCOMPRESSPD.Z xmm k m128
 //	VCOMPRESSPD.Z xmm k xmm
-//	VCOMPRESSPD.Z ymm k m256
 //	VCOMPRESSPD.Z ymm k ymm
-//	VCOMPRESSPD.Z zmm k m512
 //	VCOMPRESSPD.Z zmm k zmm
 //
 // Construct and append a VCOMPRESSPD.Z instruction to the active function.
-func (c *Context) VCOMPRESSPD_Z(xyz, k, mxyz operand.Op) {
-	c.addinstruction(x86.VCOMPRESSPD_Z(xyz, k, mxyz))
+func (c *Context) VCOMPRESSPD_Z(xyz, k, xyz1 operand.Op) {
+	c.addinstruction(x86.VCOMPRESSPD_Z(xyz, k, xyz1))
 }
 
 // VCOMPRESSPD_Z: Store Sparse Packed Double-Precision Floating-Point Values into Dense Memory/Register (Zeroing Masking).
 //
 // Forms:
 //
-//	VCOMPRESSPD.Z xmm k m128
 //	VCOMPRESSPD.Z xmm k xmm
-//	VCOMPRESSPD.Z ymm k m256
 //	VCOMPRESSPD.Z ymm k ymm
-//	VCOMPRESSPD.Z zmm k m512
 //	VCOMPRESSPD.Z zmm k zmm
 //
 // Construct and append a VCOMPRESSPD.Z instruction to the active function.
 // Operates on the global context.
-func VCOMPRESSPD_Z(xyz, k, mxyz operand.Op) { ctx.VCOMPRESSPD_Z(xyz, k, mxyz) }
+func VCOMPRESSPD_Z(xyz, k, xyz1 operand.Op) { ctx.VCOMPRESSPD_Z(xyz, k, xyz1) }
 
 // VCOMPRESSPS: Store Sparse Packed Single-Precision Floating-Point Values into Dense Memory/Register.
 //
@@ -19415,32 +19409,26 @@ func VCOMPRESSPS(ops ...operand.Op) { ctx.VCOMPRESSPS(ops...) }
 //
 // Forms:
 //
-//	VCOMPRESSPS.Z xmm k m128
 //	VCOMPRESSPS.Z xmm k xmm
-//	VCOMPRESSPS.Z ymm k m256
 //	VCOMPRESSPS.Z ymm k ymm
-//	VCOMPRESSPS.Z zmm k m512
 //	VCOMPRESSPS.Z zmm k zmm
 //
 // Construct and append a VCOMPRESSPS.Z instruction to the active function.
-func (c *Context) VCOMPRESSPS_Z(xyz, k, mxyz operand.Op) {
-	c.addinstruction(x86.VCOMPRESSPS_Z(xyz, k, mxyz))
+func (c *Context) VCOMPRESSPS_Z(xyz, k, xyz1 operand.Op) {
+	c.addinstruction(x86.VCOMPRESSPS_Z(xyz, k, xyz1))
 }
 
 // VCOMPRESSPS_Z: Store Sparse Packed Single-Precision Floating-Point Values into Dense Memory/Register (Zeroing Masking).
 //
 // Forms:
 //
-//	VCOMPRESSPS.Z xmm k m128
 //	VCOMPRESSPS.Z xmm k xmm
-//	VCOMPRESSPS.Z ymm k m256
 //	VCOMPRESSPS.Z ymm k ymm
-//	VCOMPRESSPS.Z zmm k m512
 //	VCOMPRESSPS.Z zmm k zmm
 //
 // Construct and append a VCOMPRESSPS.Z instruction to the active function.
 // Operates on the global context.
-func VCOMPRESSPS_Z(xyz, k, mxyz operand.Op) { ctx.VCOMPRESSPS_Z(xyz, k, mxyz) }
+func VCOMPRESSPS_Z(xyz, k, xyz1 operand.Op) { ctx.VCOMPRESSPS_Z(xyz, k, xyz1) }
 
 // VCVTDQ2PD: Convert Packed Dword Integers to Packed Double-Precision FP Values.
 //
@@ -22553,32 +22541,26 @@ func VCVTPS2PH_SAE_Z(i, z, k, y operand.Op) { ctx.VCVTPS2PH_SAE_Z(i, z, k, y) }
 //
 // Forms:
 //
-//	VCVTPS2PH.Z imm8 xmm k m64
 //	VCVTPS2PH.Z imm8 xmm k xmm
-//	VCVTPS2PH.Z imm8 ymm k m128
 //	VCVTPS2PH.Z imm8 ymm k xmm
-//	VCVTPS2PH.Z imm8 zmm k m256
 //	VCVTPS2PH.Z imm8 zmm k ymm
 //
 // Construct and append a VCVTPS2PH.Z instruction to the active function.
-func (c *Context) VCVTPS2PH_Z(i, xyz, k, mxy operand.Op) {
-	c.addinstruction(x86.VCVTPS2PH_Z(i, xyz, k, mxy))
+func (c *Context) VCVTPS2PH_Z(i, xyz, k, xy operand.Op) {
+	c.addinstruction(x86.VCVTPS2PH_Z(i, xyz, k, xy))
 }
 
 // VCVTPS2PH_Z: Convert Single-Precision FP value to Half-Precision FP value (Zeroing Masking).
 //
 // Forms:
 //
-//	VCVTPS2PH.Z imm8 xmm k m64
 //	VCVTPS2PH.Z imm8 xmm k xmm
-//	VCVTPS2PH.Z imm8 ymm k m128
 //	VCVTPS2PH.Z imm8 ymm k xmm
-//	VCVTPS2PH.Z imm8 zmm k m256
 //	VCVTPS2PH.Z imm8 zmm k ymm
 //
 // Construct and append a VCVTPS2PH.Z instruction to the active function.
 // Operates on the global context.
-func VCVTPS2PH_Z(i, xyz, k, mxy operand.Op) { ctx.VCVTPS2PH_Z(i, xyz, k, mxy) }
+func VCVTPS2PH_Z(i, xyz, k, xy operand.Op) { ctx.VCVTPS2PH_Z(i, xyz, k, xy) }
 
 // VCVTPS2QQ: Convert Packed Single Precision Floating-Point Values to Packed Singed Quadword Integer Values.
 //
@@ -31048,28 +31030,24 @@ func VEXTRACTF32X4(ops ...operand.Op) { ctx.VEXTRACTF32X4(ops...) }
 //
 // Forms:
 //
-//	VEXTRACTF32X4.Z imm8 ymm k m128
 //	VEXTRACTF32X4.Z imm8 ymm k xmm
-//	VEXTRACTF32X4.Z imm8 zmm k m128
 //	VEXTRACTF32X4.Z imm8 zmm k xmm
 //
 // Construct and append a VEXTRACTF32X4.Z instruction to the active function.
-func (c *Context) VEXTRACTF32X4_Z(i, yz, k, mx operand.Op) {
-	c.addinstruction(x86.VEXTRACTF32X4_Z(i, yz, k, mx))
+func (c *Context) VEXTRACTF32X4_Z(i, yz, k, x operand.Op) {
+	c.addinstruction(x86.VEXTRACTF32X4_Z(i, yz, k, x))
 }
 
 // VEXTRACTF32X4_Z: Extract 128 Bits of Packed Single-Precision Floating-Point Values (Zeroing Masking).
 //
 // Forms:
 //
-//	VEXTRACTF32X4.Z imm8 ymm k m128
 //	VEXTRACTF32X4.Z imm8 ymm k xmm
-//	VEXTRACTF32X4.Z imm8 zmm k m128
 //	VEXTRACTF32X4.Z imm8 zmm k xmm
 //
 // Construct and append a VEXTRACTF32X4.Z instruction to the active function.
 // Operates on the global context.
-func VEXTRACTF32X4_Z(i, yz, k, mx operand.Op) { ctx.VEXTRACTF32X4_Z(i, yz, k, mx) }
+func VEXTRACTF32X4_Z(i, yz, k, x operand.Op) { ctx.VEXTRACTF32X4_Z(i, yz, k, x) }
 
 // VEXTRACTF32X8: Extract 256 Bits of Packed Single-Precision Floating-Point Values.
 //
@@ -31102,24 +31080,22 @@ func VEXTRACTF32X8(ops ...operand.Op) { ctx.VEXTRACTF32X8(ops...) }
 //
 // Forms:
 //
-//	VEXTRACTF32X8.Z imm8 zmm k m256
 //	VEXTRACTF32X8.Z imm8 zmm k ymm
 //
 // Construct and append a VEXTRACTF32X8.Z instruction to the active function.
-func (c *Context) VEXTRACTF32X8_Z(i, z, k, my operand.Op) {
-	c.addinstruction(x86.VEXTRACTF32X8_Z(i, z, k, my))
+func (c *Context) VEXTRACTF32X8_Z(i, z, k, y operand.Op) {
+	c.addinstruction(x86.VEXTRACTF32X8_Z(i, z, k, y))
 }
 
 // VEXTRACTF32X8_Z: Extract 256 Bits of Packed Single-Precision Floating-Point Values (Zeroing Masking).
 //
 // Forms:
 //
-//	VEXTRACTF32X8.Z imm8 zmm k m256
 //	VEXTRACTF32X8.Z imm8 zmm k ymm
 //
 // Construct and append a VEXTRACTF32X8.Z instruction to the active function.
 // Operates on the global context.
-func VEXTRACTF32X8_Z(i, z, k, my operand.Op) { ctx.VEXTRACTF32X8_Z(i, z, k, my) }
+func VEXTRACTF32X8_Z(i, z, k, y operand.Op) { ctx.VEXTRACTF32X8_Z(i, z, k, y) }
 
 // VEXTRACTF64X2: Extract 128 Bits of Packed Double-Precision Floating-Point Values.
 //
@@ -31160,28 +31136,24 @@ func VEXTRACTF64X2(ops ...operand.Op) { ctx.VEXTRACTF64X2(ops...) }
 //
 // Forms:
 //
-//	VEXTRACTF64X2.Z imm8 ymm k m128
 //	VEXTRACTF64X2.Z imm8 ymm k xmm
-//	VEXTRACTF64X2.Z imm8 zmm k m128
 //	VEXTRACTF64X2.Z imm8 zmm k xmm
 //
 // Construct and append a VEXTRACTF64X2.Z instruction to the active function.
-func (c *Context) VEXTRACTF64X2_Z(i, yz, k, mx operand.Op) {
-	c.addinstruction(x86.VEXTRACTF64X2_Z(i, yz, k, mx))
+func (c *Context) VEXTRACTF64X2_Z(i, yz, k, x operand.Op) {
+	c.addinstruction(x86.VEXTRACTF64X2_Z(i, yz, k, x))
 }
 
 // VEXTRACTF64X2_Z: Extract 128 Bits of Packed Double-Precision Floating-Point Values (Zeroing Masking).
 //
 // Forms:
 //
-//	VEXTRACTF64X2.Z imm8 ymm k m128
 //	VEXTRACTF64X2.Z imm8 ymm k xmm
-//	VEXTRACTF64X2.Z imm8 zmm k m128
 //	VEXTRACTF64X2.Z imm8 zmm k xmm
 //
 // Construct and append a VEXTRACTF64X2.Z instruction to the active function.
 // Operates on the global context.
-func VEXTRACTF64X2_Z(i, yz, k, mx operand.Op) { ctx.VEXTRACTF64X2_Z(i, yz, k, mx) }
+func VEXTRACTF64X2_Z(i, yz, k, x operand.Op) { ctx.VEXTRACTF64X2_Z(i, yz, k, x) }
 
 // VEXTRACTF64X4: Extract 256 Bits of Packed Double-Precision Floating-Point Values.
 //
@@ -31214,24 +31186,22 @@ func VEXTRACTF64X4(ops ...operand.Op) { ctx.VEXTRACTF64X4(ops...) }
 //
 // Forms:
 //
-//	VEXTRACTF64X4.Z imm8 zmm k m256
 //	VEXTRACTF64X4.Z imm8 zmm k ymm
 //
 // Construct and append a VEXTRACTF64X4.Z instruction to the active function.
-func (c *Context) VEXTRACTF64X4_Z(i, z, k, my operand.Op) {
-	c.addinstruction(x86.VEXTRACTF64X4_Z(i, z, k, my))
+func (c *Context) VEXTRACTF64X4_Z(i, z, k, y operand.Op) {
+	c.addinstruction(x86.VEXTRACTF64X4_Z(i, z, k, y))
 }
 
 // VEXTRACTF64X4_Z: Extract 256 Bits of Packed Double-Precision Floating-Point Values (Zeroing Masking).
 //
 // Forms:
 //
-//	VEXTRACTF64X4.Z imm8 zmm k m256
 //	VEXTRACTF64X4.Z imm8 zmm k ymm
 //
 // Construct and append a VEXTRACTF64X4.Z instruction to the active function.
 // Operates on the global context.
-func VEXTRACTF64X4_Z(i, z, k, my operand.Op) { ctx.VEXTRACTF64X4_Z(i, z, k, my) }
+func VEXTRACTF64X4_Z(i, z, k, y operand.Op) { ctx.VEXTRACTF64X4_Z(i, z, k, y) }
 
 // VEXTRACTI128: Extract Packed Integer Values.
 //
@@ -31295,28 +31265,24 @@ func VEXTRACTI32X4(ops ...operand.Op) { ctx.VEXTRACTI32X4(ops...) }
 //
 // Forms:
 //
-//	VEXTRACTI32X4.Z imm8 ymm k m128
 //	VEXTRACTI32X4.Z imm8 ymm k xmm
-//	VEXTRACTI32X4.Z imm8 zmm k m128
 //	VEXTRACTI32X4.Z imm8 zmm k xmm
 //
 // Construct and append a VEXTRACTI32X4.Z instruction to the active function.
-func (c *Context) VEXTRACTI32X4_Z(i, yz, k, mx operand.Op) {
-	c.addinstruction(x86.VEXTRACTI32X4_Z(i, yz, k, mx))
+func (c *Context) VEXTRACTI32X4_Z(i, yz, k, x operand.Op) {
+	c.addinstruction(x86.VEXTRACTI32X4_Z(i, yz, k, x))
 }
 
 // VEXTRACTI32X4_Z: Extract 128 Bits of Packed Doubleword Integer Values (Zeroing Masking).
 //
 // Forms:
 //
-//	VEXTRACTI32X4.Z imm8 ymm k m128
 //	VEXTRACTI32X4.Z imm8 ymm k xmm
-//	VEXTRACTI32X4.Z imm8 zmm k m128
 //	VEXTRACTI32X4.Z imm8 zmm k xmm
 //
 // Construct and append a VEXTRACTI32X4.Z instruction to the active function.
 // Operates on the global context.
-func VEXTRACTI32X4_Z(i, yz, k, mx operand.Op) { ctx.VEXTRACTI32X4_Z(i, yz, k, mx) }
+func VEXTRACTI32X4_Z(i, yz, k, x operand.Op) { ctx.VEXTRACTI32X4_Z(i, yz, k, x) }
 
 // VEXTRACTI32X8: Extract 256 Bits of Packed Doubleword Integer Values.
 //
@@ -31349,24 +31315,22 @@ func VEXTRACTI32X8(ops ...operand.Op) { ctx.VEXTRACTI32X8(ops...) }
 //
 // Forms:
 //
-//	VEXTRACTI32X8.Z imm8 zmm k m256
 //	VEXTRACTI32X8.Z imm8 zmm k ymm
 //
 // Construct and append a VEXTRACTI32X8.Z instruction to the active function.
-func (c *Context) VEXTRACTI32X8_Z(i, z, k, my operand.Op) {
-	c.addinstruction(x86.VEXTRACTI32X8_Z(i, z, k, my))
+func (c *Context) VEXTRACTI32X8_Z(i, z, k, y operand.Op) {
+	c.addinstruction(x86.VEXTRACTI32X8_Z(i, z, k, y))
 }
 
 // VEXTRACTI32X8_Z: Extract 256 Bits of Packed Doubleword Integer Values (Zeroing Masking).
 //
 // Forms:
 //
-//	VEXTRACTI32X8.Z imm8 zmm k m256
 //	VEXTRACTI32X8.Z imm8 zmm k ymm
 //
 // Construct and append a VEXTRACTI32X8.Z instruction to the active function.
 // Operates on the global context.
-func VEXTRACTI32X8_Z(i, z, k, my operand.Op) { ctx.VEXTRACTI32X8_Z(i, z, k, my) }
+func VEXTRACTI32X8_Z(i, z, k, y operand.Op) { ctx.VEXTRACTI32X8_Z(i, z, k, y) }
 
 // VEXTRACTI64X2: Extract 128 Bits of Packed Quadword Integer Values.
 //
@@ -31407,28 +31371,24 @@ func VEXTRACTI64X2(ops ...operand.Op) { ctx.VEXTRACTI64X2(ops...) }
 //
 // Forms:
 //
-//	VEXTRACTI64X2.Z imm8 ymm k m128
 //	VEXTRACTI64X2.Z imm8 ymm k xmm
-//	VEXTRACTI64X2.Z imm8 zmm k m128
 //	VEXTRACTI64X2.Z imm8 zmm k xmm
 //
 // Construct and append a VEXTRACTI64X2.Z instruction to the active function.
-func (c *Context) VEXTRACTI64X2_Z(i, yz, k, mx operand.Op) {
-	c.addinstruction(x86.VEXTRACTI64X2_Z(i, yz, k, mx))
+func (c *Context) VEXTRACTI64X2_Z(i, yz, k, x operand.Op) {
+	c.addinstruction(x86.VEXTRACTI64X2_Z(i, yz, k, x))
 }
 
 // VEXTRACTI64X2_Z: Extract 128 Bits of Packed Quadword Integer Values (Zeroing Masking).
 //
 // Forms:
 //
-//	VEXTRACTI64X2.Z imm8 ymm k m128
 //	VEXTRACTI64X2.Z imm8 ymm k xmm
-//	VEXTRACTI64X2.Z imm8 zmm k m128
 //	VEXTRACTI64X2.Z imm8 zmm k xmm
 //
 // Construct and append a VEXTRACTI64X2.Z instruction to the active function.
 // Operates on the global context.
-func VEXTRACTI64X2_Z(i, yz, k, mx operand.Op) { ctx.VEXTRACTI64X2_Z(i, yz, k, mx) }
+func VEXTRACTI64X2_Z(i, yz, k, x operand.Op) { ctx.VEXTRACTI64X2_Z(i, yz, k, x) }
 
 // VEXTRACTI64X4: Extract 256 Bits of Packed Quadword Integer Values.
 //
@@ -31461,24 +31421,22 @@ func VEXTRACTI64X4(ops ...operand.Op) { ctx.VEXTRACTI64X4(ops...) }
 //
 // Forms:
 //
-//	VEXTRACTI64X4.Z imm8 zmm k m256
 //	VEXTRACTI64X4.Z imm8 zmm k ymm
 //
 // Construct and append a VEXTRACTI64X4.Z instruction to the active function.
-func (c *Context) VEXTRACTI64X4_Z(i, z, k, my operand.Op) {
-	c.addinstruction(x86.VEXTRACTI64X4_Z(i, z, k, my))
+func (c *Context) VEXTRACTI64X4_Z(i, z, k, y operand.Op) {
+	c.addinstruction(x86.VEXTRACTI64X4_Z(i, z, k, y))
 }
 
 // VEXTRACTI64X4_Z: Extract 256 Bits of Packed Quadword Integer Values (Zeroing Masking).
 //
 // Forms:
 //
-//	VEXTRACTI64X4.Z imm8 zmm k m256
 //	VEXTRACTI64X4.Z imm8 zmm k ymm
 //
 // Construct and append a VEXTRACTI64X4.Z instruction to the active function.
 // Operates on the global context.
-func VEXTRACTI64X4_Z(i, z, k, my operand.Op) { ctx.VEXTRACTI64X4_Z(i, z, k, my) }
+func VEXTRACTI64X4_Z(i, z, k, y operand.Op) { ctx.VEXTRACTI64X4_Z(i, z, k, y) }
 
 // VEXTRACTPS: Extract Packed Single Precision Floating-Point Value.
 //
@@ -52238,17 +52196,14 @@ func VMOVAPD(ops ...operand.Op) { ctx.VMOVAPD(ops...) }
 //
 //	VMOVAPD.Z m128 k xmm
 //	VMOVAPD.Z m256 k ymm
-//	VMOVAPD.Z xmm  k m128
 //	VMOVAPD.Z xmm  k xmm
-//	VMOVAPD.Z ymm  k m256
 //	VMOVAPD.Z ymm  k ymm
 //	VMOVAPD.Z m512 k zmm
-//	VMOVAPD.Z zmm  k m512
 //	VMOVAPD.Z zmm  k zmm
 //
 // Construct and append a VMOVAPD.Z instruction to the active function.
-func (c *Context) VMOVAPD_Z(mxyz, k, mxyz1 operand.Op) {
-	c.addinstruction(x86.VMOVAPD_Z(mxyz, k, mxyz1))
+func (c *Context) VMOVAPD_Z(mxyz, k, xyz operand.Op) {
+	c.addinstruction(x86.VMOVAPD_Z(mxyz, k, xyz))
 }
 
 // VMOVAPD_Z: Move Aligned Packed Double-Precision Floating-Point Values (Zeroing Masking).
@@ -52257,17 +52212,14 @@ func (c *Context) VMOVAPD_Z(mxyz, k, mxyz1 operand.Op) {
 //
 //	VMOVAPD.Z m128 k xmm
 //	VMOVAPD.Z m256 k ymm
-//	VMOVAPD.Z xmm  k m128
 //	VMOVAPD.Z xmm  k xmm
-//	VMOVAPD.Z ymm  k m256
 //	VMOVAPD.Z ymm  k ymm
 //	VMOVAPD.Z m512 k zmm
-//	VMOVAPD.Z zmm  k m512
 //	VMOVAPD.Z zmm  k zmm
 //
 // Construct and append a VMOVAPD.Z instruction to the active function.
 // Operates on the global context.
-func VMOVAPD_Z(mxyz, k, mxyz1 operand.Op) { ctx.VMOVAPD_Z(mxyz, k, mxyz1) }
+func VMOVAPD_Z(mxyz, k, xyz operand.Op) { ctx.VMOVAPD_Z(mxyz, k, xyz) }
 
 // VMOVAPS: Move Aligned Packed Single-Precision Floating-Point Values.
 //
@@ -52330,17 +52282,14 @@ func VMOVAPS(ops ...operand.Op) { ctx.VMOVAPS(ops...) }
 //
 //	VMOVAPS.Z m128 k xmm
 //	VMOVAPS.Z m256 k ymm
-//	VMOVAPS.Z xmm  k m128
 //	VMOVAPS.Z xmm  k xmm
-//	VMOVAPS.Z ymm  k m256
 //	VMOVAPS.Z ymm  k ymm
 //	VMOVAPS.Z m512 k zmm
-//	VMOVAPS.Z zmm  k m512
 //	VMOVAPS.Z zmm  k zmm
 //
 // Construct and append a VMOVAPS.Z instruction to the active function.
-func (c *Context) VMOVAPS_Z(mxyz, k, mxyz1 operand.Op) {
-	c.addinstruction(x86.VMOVAPS_Z(mxyz, k, mxyz1))
+func (c *Context) VMOVAPS_Z(mxyz, k, xyz operand.Op) {
+	c.addinstruction(x86.VMOVAPS_Z(mxyz, k, xyz))
 }
 
 // VMOVAPS_Z: Move Aligned Packed Single-Precision Floating-Point Values (Zeroing Masking).
@@ -52349,17 +52298,14 @@ func (c *Context) VMOVAPS_Z(mxyz, k, mxyz1 operand.Op) {
 //
 //	VMOVAPS.Z m128 k xmm
 //	VMOVAPS.Z m256 k ymm
-//	VMOVAPS.Z xmm  k m128
 //	VMOVAPS.Z xmm  k xmm
-//	VMOVAPS.Z ymm  k m256
 //	VMOVAPS.Z ymm  k ymm
 //	VMOVAPS.Z m512 k zmm
-//	VMOVAPS.Z zmm  k m512
 //	VMOVAPS.Z zmm  k zmm
 //
 // Construct and append a VMOVAPS.Z instruction to the active function.
 // Operates on the global context.
-func VMOVAPS_Z(mxyz, k, mxyz1 operand.Op) { ctx.VMOVAPS_Z(mxyz, k, mxyz1) }
+func VMOVAPS_Z(mxyz, k, xyz operand.Op) { ctx.VMOVAPS_Z(mxyz, k, xyz) }
 
 // VMOVD: Move Doubleword.
 //
@@ -52554,17 +52500,14 @@ func VMOVDQA32(ops ...operand.Op) { ctx.VMOVDQA32(ops...) }
 //
 //	VMOVDQA32.Z m128 k xmm
 //	VMOVDQA32.Z m256 k ymm
-//	VMOVDQA32.Z xmm  k m128
 //	VMOVDQA32.Z xmm  k xmm
-//	VMOVDQA32.Z ymm  k m256
 //	VMOVDQA32.Z ymm  k ymm
 //	VMOVDQA32.Z m512 k zmm
-//	VMOVDQA32.Z zmm  k m512
 //	VMOVDQA32.Z zmm  k zmm
 //
 // Construct and append a VMOVDQA32.Z instruction to the active function.
-func (c *Context) VMOVDQA32_Z(mxyz, k, mxyz1 operand.Op) {
-	c.addinstruction(x86.VMOVDQA32_Z(mxyz, k, mxyz1))
+func (c *Context) VMOVDQA32_Z(mxyz, k, xyz operand.Op) {
+	c.addinstruction(x86.VMOVDQA32_Z(mxyz, k, xyz))
 }
 
 // VMOVDQA32_Z: Move Aligned Doubleword Values (Zeroing Masking).
@@ -52573,17 +52516,14 @@ func (c *Context) VMOVDQA32_Z(mxyz, k, mxyz1 operand.Op) {
 //
 //	VMOVDQA32.Z m128 k xmm
 //	VMOVDQA32.Z m256 k ymm
-//	VMOVDQA32.Z xmm  k m128
 //	VMOVDQA32.Z xmm  k xmm
-//	VMOVDQA32.Z ymm  k m256
 //	VMOVDQA32.Z ymm  k ymm
 //	VMOVDQA32.Z m512 k zmm
-//	VMOVDQA32.Z zmm  k m512
 //	VMOVDQA32.Z zmm  k zmm
 //
 // Construct and append a VMOVDQA32.Z instruction to the active function.
 // Operates on the global context.
-func VMOVDQA32_Z(mxyz, k, mxyz1 operand.Op) { ctx.VMOVDQA32_Z(mxyz, k, mxyz1) }
+func VMOVDQA32_Z(mxyz, k, xyz operand.Op) { ctx.VMOVDQA32_Z(mxyz, k, xyz) }
 
 // VMOVDQA64: Move Aligned Quadword Values.
 //
@@ -52646,17 +52586,14 @@ func VMOVDQA64(ops ...operand.Op) { ctx.VMOVDQA64(ops...) }
 //
 //	VMOVDQA64.Z m128 k xmm
 //	VMOVDQA64.Z m256 k ymm
-//	VMOVDQA64.Z xmm  k m128
 //	VMOVDQA64.Z xmm  k xmm
-//	VMOVDQA64.Z ymm  k m256
 //	VMOVDQA64.Z ymm  k ymm
 //	VMOVDQA64.Z m512 k zmm
-//	VMOVDQA64.Z zmm  k m512
 //	VMOVDQA64.Z zmm  k zmm
 //
 // Construct and append a VMOVDQA64.Z instruction to the active function.
-func (c *Context) VMOVDQA64_Z(mxyz, k, mxyz1 operand.Op) {
-	c.addinstruction(x86.VMOVDQA64_Z(mxyz, k, mxyz1))
+func (c *Context) VMOVDQA64_Z(mxyz, k, xyz operand.Op) {
+	c.addinstruction(x86.VMOVDQA64_Z(mxyz, k, xyz))
 }
 
 // VMOVDQA64_Z: Move Aligned Quadword Values (Zeroing Masking).
@@ -52665,17 +52602,14 @@ func (c *Context) VMOVDQA64_Z(mxyz, k, mxyz1 operand.Op) {
 //
 //	VMOVDQA64.Z m128 k xmm
 //	VMOVDQA64.Z m256 k ymm
-//	VMOVDQA64.Z xmm  k m128
 //	VMOVDQA64.Z xmm  k xmm
-//	VMOVDQA64.Z ymm  k m256
 //	VMOVDQA64.Z ymm  k ymm
 //	VMOVDQA64.Z m512 k zmm
-//	VMOVDQA64.Z zmm  k m512
 //	VMOVDQA64.Z zmm  k zmm
 //
 // Construct and append a VMOVDQA64.Z instruction to the active function.
 // Operates on the global context.
-func VMOVDQA64_Z(mxyz, k, mxyz1 operand.Op) { ctx.VMOVDQA64_Z(mxyz, k, mxyz1) }
+func VMOVDQA64_Z(mxyz, k, xyz operand.Op) { ctx.VMOVDQA64_Z(mxyz, k, xyz) }
 
 // VMOVDQU: Move Unaligned Double Quadword.
 //
@@ -52769,17 +52703,14 @@ func VMOVDQU16(ops ...operand.Op) { ctx.VMOVDQU16(ops...) }
 //
 //	VMOVDQU16.Z m128 k xmm
 //	VMOVDQU16.Z m256 k ymm
-//	VMOVDQU16.Z xmm  k m128
 //	VMOVDQU16.Z xmm  k xmm
-//	VMOVDQU16.Z ymm  k m256
 //	VMOVDQU16.Z ymm  k ymm
 //	VMOVDQU16.Z m512 k zmm
-//	VMOVDQU16.Z zmm  k m512
 //	VMOVDQU16.Z zmm  k zmm
 //
 // Construct and append a VMOVDQU16.Z instruction to the active function.
-func (c *Context) VMOVDQU16_Z(mxyz, k, mxyz1 operand.Op) {
-	c.addinstruction(x86.VMOVDQU16_Z(mxyz, k, mxyz1))
+func (c *Context) VMOVDQU16_Z(mxyz, k, xyz operand.Op) {
+	c.addinstruction(x86.VMOVDQU16_Z(mxyz, k, xyz))
 }
 
 // VMOVDQU16_Z: Move Unaligned Word Values (Zeroing Masking).
@@ -52788,17 +52719,14 @@ func (c *Context) VMOVDQU16_Z(mxyz, k, mxyz1 operand.Op) {
 //
 //	VMOVDQU16.Z m128 k xmm
 //	VMOVDQU16.Z m256 k ymm
-//	VMOVDQU16.Z xmm  k m128
 //	VMOVDQU16.Z xmm  k xmm
-//	VMOVDQU16.Z ymm  k m256
 //	VMOVDQU16.Z ymm  k ymm
 //	VMOVDQU16.Z m512 k zmm
-//	VMOVDQU16.Z zmm  k m512
 //	VMOVDQU16.Z zmm  k zmm
 //
 // Construct and append a VMOVDQU16.Z instruction to the active function.
 // Operates on the global context.
-func VMOVDQU16_Z(mxyz, k, mxyz1 operand.Op) { ctx.VMOVDQU16_Z(mxyz, k, mxyz1) }
+func VMOVDQU16_Z(mxyz, k, xyz operand.Op) { ctx.VMOVDQU16_Z(mxyz, k, xyz) }
 
 // VMOVDQU32: Move Unaligned Doubleword Values.
 //
@@ -52861,17 +52789,14 @@ func VMOVDQU32(ops ...operand.Op) { ctx.VMOVDQU32(ops...) }
 //
 //	VMOVDQU32.Z m128 k xmm
 //	VMOVDQU32.Z m256 k ymm
-//	VMOVDQU32.Z xmm  k m128
 //	VMOVDQU32.Z xmm  k xmm
-//	VMOVDQU32.Z ymm  k m256
 //	VMOVDQU32.Z ymm  k ymm
 //	VMOVDQU32.Z m512 k zmm
-//	VMOVDQU32.Z zmm  k m512
 //	VMOVDQU32.Z zmm  k zmm
 //
 // Construct and append a VMOVDQU32.Z instruction to the active function.
-func (c *Context) VMOVDQU32_Z(mxyz, k, mxyz1 operand.Op) {
-	c.addinstruction(x86.VMOVDQU32_Z(mxyz, k, mxyz1))
+func (c *Context) VMOVDQU32_Z(mxyz, k, xyz operand.Op) {
+	c.addinstruction(x86.VMOVDQU32_Z(mxyz, k, xyz))
 }
 
 // VMOVDQU32_Z: Move Unaligned Doubleword Values (Zeroing Masking).
@@ -52880,17 +52805,14 @@ func (c *Context) VMOVDQU32_Z(mxyz, k, mxyz1 operand.Op) {
 //
 //	VMOVDQU32.Z m128 k xmm
 //	VMOVDQU32.Z m256 k ymm
-//	VMOVDQU32.Z xmm  k m128
 //	VMOVDQU32.Z xmm  k xmm
-//	VMOVDQU32.Z ymm  k m256
 //	VMOVDQU32.Z ymm  k ymm
 //	VMOVDQU32.Z m512 k zmm
-//	VMOVDQU32.Z zmm  k m512
 //	VMOVDQU32.Z zmm  k zmm
 //
 // Construct and append a VMOVDQU32.Z instruction to the active function.
 // Operates on the global context.
-func VMOVDQU32_Z(mxyz, k, mxyz1 operand.Op) { ctx.VMOVDQU32_Z(mxyz, k, mxyz1) }
+func VMOVDQU32_Z(mxyz, k, xyz operand.Op) { ctx.VMOVDQU32_Z(mxyz, k, xyz) }
 
 // VMOVDQU64: Move Unaligned Quadword Values.
 //
@@ -52953,17 +52875,14 @@ func VMOVDQU64(ops ...operand.Op) { ctx.VMOVDQU64(ops...) }
 //
 //	VMOVDQU64.Z m128 k xmm
 //	VMOVDQU64.Z m256 k ymm
-//	VMOVDQU64.Z xmm  k m128
 //	VMOVDQU64.Z xmm  k xmm
-//	VMOVDQU64.Z ymm  k m256
 //	VMOVDQU64.Z ymm  k ymm
 //	VMOVDQU64.Z m512 k zmm
-//	VMOVDQU64.Z zmm  k m512
 //	VMOVDQU64.Z zmm  k zmm
 //
 // Construct and append a VMOVDQU64.Z instruction to the active function.
-func (c *Context) VMOVDQU64_Z(mxyz, k, mxyz1 operand.Op) {
-	c.addinstruction(x86.VMOVDQU64_Z(mxyz, k, mxyz1))
+func (c *Context) VMOVDQU64_Z(mxyz, k, xyz operand.Op) {
+	c.addinstruction(x86.VMOVDQU64_Z(mxyz, k, xyz))
 }
 
 // VMOVDQU64_Z: Move Unaligned Quadword Values (Zeroing Masking).
@@ -52972,17 +52891,14 @@ func (c *Context) VMOVDQU64_Z(mxyz, k, mxyz1 operand.Op) {
 //
 //	VMOVDQU64.Z m128 k xmm
 //	VMOVDQU64.Z m256 k ymm
-//	VMOVDQU64.Z xmm  k m128
 //	VMOVDQU64.Z xmm  k xmm
-//	VMOVDQU64.Z ymm  k m256
 //	VMOVDQU64.Z ymm  k ymm
 //	VMOVDQU64.Z m512 k zmm
-//	VMOVDQU64.Z zmm  k m512
 //	VMOVDQU64.Z zmm  k zmm
 //
 // Construct and append a VMOVDQU64.Z instruction to the active function.
 // Operates on the global context.
-func VMOVDQU64_Z(mxyz, k, mxyz1 operand.Op) { ctx.VMOVDQU64_Z(mxyz, k, mxyz1) }
+func VMOVDQU64_Z(mxyz, k, xyz operand.Op) { ctx.VMOVDQU64_Z(mxyz, k, xyz) }
 
 // VMOVDQU8: Move Unaligned Byte Values.
 //
@@ -53045,17 +52961,14 @@ func VMOVDQU8(ops ...operand.Op) { ctx.VMOVDQU8(ops...) }
 //
 //	VMOVDQU8.Z m128 k xmm
 //	VMOVDQU8.Z m256 k ymm
-//	VMOVDQU8.Z xmm  k m128
 //	VMOVDQU8.Z xmm  k xmm
-//	VMOVDQU8.Z ymm  k m256
 //	VMOVDQU8.Z ymm  k ymm
 //	VMOVDQU8.Z m512 k zmm
-//	VMOVDQU8.Z zmm  k m512
 //	VMOVDQU8.Z zmm  k zmm
 //
 // Construct and append a VMOVDQU8.Z instruction to the active function.
-func (c *Context) VMOVDQU8_Z(mxyz, k, mxyz1 operand.Op) {
-	c.addinstruction(x86.VMOVDQU8_Z(mxyz, k, mxyz1))
+func (c *Context) VMOVDQU8_Z(mxyz, k, xyz operand.Op) {
+	c.addinstruction(x86.VMOVDQU8_Z(mxyz, k, xyz))
 }
 
 // VMOVDQU8_Z: Move Unaligned Byte Values (Zeroing Masking).
@@ -53064,17 +52977,14 @@ func (c *Context) VMOVDQU8_Z(mxyz, k, mxyz1 operand.Op) {
 //
 //	VMOVDQU8.Z m128 k xmm
 //	VMOVDQU8.Z m256 k ymm
-//	VMOVDQU8.Z xmm  k m128
 //	VMOVDQU8.Z xmm  k xmm
-//	VMOVDQU8.Z ymm  k m256
 //	VMOVDQU8.Z ymm  k ymm
 //	VMOVDQU8.Z m512 k zmm
-//	VMOVDQU8.Z zmm  k m512
 //	VMOVDQU8.Z zmm  k zmm
 //
 // Construct and append a VMOVDQU8.Z instruction to the active function.
 // Operates on the global context.
-func VMOVDQU8_Z(mxyz, k, mxyz1 operand.Op) { ctx.VMOVDQU8_Z(mxyz, k, mxyz1) }
+func VMOVDQU8_Z(mxyz, k, xyz operand.Op) { ctx.VMOVDQU8_Z(mxyz, k, xyz) }
 
 // VMOVHLPS: Move Packed Single-Precision Floating-Point Values High to Low.
 //
@@ -53702,17 +53612,14 @@ func VMOVUPD(ops ...operand.Op) { ctx.VMOVUPD(ops...) }
 //
 //	VMOVUPD.Z m128 k xmm
 //	VMOVUPD.Z m256 k ymm
-//	VMOVUPD.Z xmm  k m128
 //	VMOVUPD.Z xmm  k xmm
-//	VMOVUPD.Z ymm  k m256
 //	VMOVUPD.Z ymm  k ymm
 //	VMOVUPD.Z m512 k zmm
-//	VMOVUPD.Z zmm  k m512
 //	VMOVUPD.Z zmm  k zmm
 //
 // Construct and append a VMOVUPD.Z instruction to the active function.
-func (c *Context) VMOVUPD_Z(mxyz, k, mxyz1 operand.Op) {
-	c.addinstruction(x86.VMOVUPD_Z(mxyz, k, mxyz1))
+func (c *Context) VMOVUPD_Z(mxyz, k, xyz operand.Op) {
+	c.addinstruction(x86.VMOVUPD_Z(mxyz, k, xyz))
 }
 
 // VMOVUPD_Z: Move Unaligned Packed Double-Precision Floating-Point Values (Zeroing Masking).
@@ -53721,17 +53628,14 @@ func (c *Context) VMOVUPD_Z(mxyz, k, mxyz1 operand.Op) {
 //
 //	VMOVUPD.Z m128 k xmm
 //	VMOVUPD.Z m256 k ymm
-//	VMOVUPD.Z xmm  k m128
 //	VMOVUPD.Z xmm  k xmm
-//	VMOVUPD.Z ymm  k m256
 //	VMOVUPD.Z ymm  k ymm
 //	VMOVUPD.Z m512 k zmm
-//	VMOVUPD.Z zmm  k m512
 //	VMOVUPD.Z zmm  k zmm
 //
 // Construct and append a VMOVUPD.Z instruction to the active function.
 // Operates on the global context.
-func VMOVUPD_Z(mxyz, k, mxyz1 operand.Op) { ctx.VMOVUPD_Z(mxyz, k, mxyz1) }
+func VMOVUPD_Z(mxyz, k, xyz operand.Op) { ctx.VMOVUPD_Z(mxyz, k, xyz) }
 
 // VMOVUPS: Move Unaligned Packed Single-Precision Floating-Point Values.
 //
@@ -53794,17 +53698,14 @@ func VMOVUPS(ops ...operand.Op) { ctx.VMOVUPS(ops...) }
 //
 //	VMOVUPS.Z m128 k xmm
 //	VMOVUPS.Z m256 k ymm
-//	VMOVUPS.Z xmm  k m128
 //	VMOVUPS.Z xmm  k xmm
-//	VMOVUPS.Z ymm  k m256
 //	VMOVUPS.Z ymm  k ymm
 //	VMOVUPS.Z m512 k zmm
-//	VMOVUPS.Z zmm  k m512
 //	VMOVUPS.Z zmm  k zmm
 //
 // Construct and append a VMOVUPS.Z instruction to the active function.
-func (c *Context) VMOVUPS_Z(mxyz, k, mxyz1 operand.Op) {
-	c.addinstruction(x86.VMOVUPS_Z(mxyz, k, mxyz1))
+func (c *Context) VMOVUPS_Z(mxyz, k, xyz operand.Op) {
+	c.addinstruction(x86.VMOVUPS_Z(mxyz, k, xyz))
 }
 
 // VMOVUPS_Z: Move Unaligned Packed Single-Precision Floating-Point Values (Zeroing Masking).
@@ -53813,17 +53714,14 @@ func (c *Context) VMOVUPS_Z(mxyz, k, mxyz1 operand.Op) {
 //
 //	VMOVUPS.Z m128 k xmm
 //	VMOVUPS.Z m256 k ymm
-//	VMOVUPS.Z xmm  k m128
 //	VMOVUPS.Z xmm  k xmm
-//	VMOVUPS.Z ymm  k m256
 //	VMOVUPS.Z ymm  k ymm
 //	VMOVUPS.Z m512 k zmm
-//	VMOVUPS.Z zmm  k m512
 //	VMOVUPS.Z zmm  k zmm
 //
 // Construct and append a VMOVUPS.Z instruction to the active function.
 // Operates on the global context.
-func VMOVUPS_Z(mxyz, k, mxyz1 operand.Op) { ctx.VMOVUPS_Z(mxyz, k, mxyz1) }
+func VMOVUPS_Z(mxyz, k, xyz operand.Op) { ctx.VMOVUPS_Z(mxyz, k, xyz) }
 
 // VMPSADBW: Compute Multiple Packed Sums of Absolute Difference.
 //
@@ -59637,32 +59535,26 @@ func VPCOMPRESSD(ops ...operand.Op) { ctx.VPCOMPRESSD(ops...) }
 //
 // Forms:
 //
-//	VPCOMPRESSD.Z xmm k m128
 //	VPCOMPRESSD.Z xmm k xmm
-//	VPCOMPRESSD.Z ymm k m256
 //	VPCOMPRESSD.Z ymm k ymm
-//	VPCOMPRESSD.Z zmm k m512
 //	VPCOMPRESSD.Z zmm k zmm
 //
 // Construct and append a VPCOMPRESSD.Z instruction to the active function.
-func (c *Context) VPCOMPRESSD_Z(xyz, k, mxyz operand.Op) {
-	c.addinstruction(x86.VPCOMPRESSD_Z(xyz, k, mxyz))
+func (c *Context) VPCOMPRESSD_Z(xyz, k, xyz1 operand.Op) {
+	c.addinstruction(x86.VPCOMPRESSD_Z(xyz, k, xyz1))
 }
 
 // VPCOMPRESSD_Z: Store Sparse Packed Doubleword Integer Values into Dense Memory/Register (Zeroing Masking).
 //
 // Forms:
 //
-//	VPCOMPRESSD.Z xmm k m128
 //	VPCOMPRESSD.Z xmm k xmm
-//	VPCOMPRESSD.Z ymm k m256
 //	VPCOMPRESSD.Z ymm k ymm
-//	VPCOMPRESSD.Z zmm k m512
 //	VPCOMPRESSD.Z zmm k zmm
 //
 // Construct and append a VPCOMPRESSD.Z instruction to the active function.
 // Operates on the global context.
-func VPCOMPRESSD_Z(xyz, k, mxyz operand.Op) { ctx.VPCOMPRESSD_Z(xyz, k, mxyz) }
+func VPCOMPRESSD_Z(xyz, k, xyz1 operand.Op) { ctx.VPCOMPRESSD_Z(xyz, k, xyz1) }
 
 // VPCOMPRESSQ: Store Sparse Packed Quadword Integer Values into Dense Memory/Register.
 //
@@ -59711,32 +59603,26 @@ func VPCOMPRESSQ(ops ...operand.Op) { ctx.VPCOMPRESSQ(ops...) }
 //
 // Forms:
 //
-//	VPCOMPRESSQ.Z xmm k m128
 //	VPCOMPRESSQ.Z xmm k xmm
-//	VPCOMPRESSQ.Z ymm k m256
 //	VPCOMPRESSQ.Z ymm k ymm
-//	VPCOMPRESSQ.Z zmm k m512
 //	VPCOMPRESSQ.Z zmm k zmm
 //
 // Construct and append a VPCOMPRESSQ.Z instruction to the active function.
-func (c *Context) VPCOMPRESSQ_Z(xyz, k, mxyz operand.Op) {
-	c.addinstruction(x86.VPCOMPRESSQ_Z(xyz, k, mxyz))
+func (c *Context) VPCOMPRESSQ_Z(xyz, k, xyz1 operand.Op) {
+	c.addinstruction(x86.VPCOMPRESSQ_Z(xyz, k, xyz1))
 }
 
 // VPCOMPRESSQ_Z: Store Sparse Packed Quadword Integer Values into Dense Memory/Register (Zeroing Masking).
 //
 // Forms:
 //
-//	VPCOMPRESSQ.Z xmm k m128
 //	VPCOMPRESSQ.Z xmm k xmm
-//	VPCOMPRESSQ.Z ymm k m256
 //	VPCOMPRESSQ.Z ymm k ymm
-//	VPCOMPRESSQ.Z zmm k m512
 //	VPCOMPRESSQ.Z zmm k zmm
 //
 // Construct and append a VPCOMPRESSQ.Z instruction to the active function.
 // Operates on the global context.
-func VPCOMPRESSQ_Z(xyz, k, mxyz operand.Op) { ctx.VPCOMPRESSQ_Z(xyz, k, mxyz) }
+func VPCOMPRESSQ_Z(xyz, k, xyz1 operand.Op) { ctx.VPCOMPRESSQ_Z(xyz, k, xyz1) }
 
 // VPCOMPRESSW: Store Sparse Packed Word Integer Values into Dense Memory/Register.
 //
@@ -66236,32 +66122,26 @@ func VPMOVDB(ops ...operand.Op) { ctx.VPMOVDB(ops...) }
 //
 // Forms:
 //
-//	VPMOVDB.Z xmm k m32
 //	VPMOVDB.Z xmm k xmm
-//	VPMOVDB.Z ymm k m64
 //	VPMOVDB.Z ymm k xmm
-//	VPMOVDB.Z zmm k m128
 //	VPMOVDB.Z zmm k xmm
 //
 // Construct and append a VPMOVDB.Z instruction to the active function.
-func (c *Context) VPMOVDB_Z(xyz, k, mx operand.Op) {
-	c.addinstruction(x86.VPMOVDB_Z(xyz, k, mx))
+func (c *Context) VPMOVDB_Z(xyz, k, x operand.Op) {
+	c.addinstruction(x86.VPMOVDB_Z(xyz, k, x))
 }
 
 // VPMOVDB_Z: Down Convert Packed Doubleword Values to Byte Values with Truncation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVDB.Z xmm k m32
 //	VPMOVDB.Z xmm k xmm
-//	VPMOVDB.Z ymm k m64
 //	VPMOVDB.Z ymm k xmm
-//	VPMOVDB.Z zmm k m128
 //	VPMOVDB.Z zmm k xmm
 //
 // Construct and append a VPMOVDB.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVDB_Z(xyz, k, mx operand.Op) { ctx.VPMOVDB_Z(xyz, k, mx) }
+func VPMOVDB_Z(xyz, k, x operand.Op) { ctx.VPMOVDB_Z(xyz, k, x) }
 
 // VPMOVDW: Down Convert Packed Doubleword Values to Word Values with Truncation.
 //
@@ -66310,32 +66190,26 @@ func VPMOVDW(ops ...operand.Op) { ctx.VPMOVDW(ops...) }
 //
 // Forms:
 //
-//	VPMOVDW.Z xmm k m64
 //	VPMOVDW.Z xmm k xmm
-//	VPMOVDW.Z ymm k m128
 //	VPMOVDW.Z ymm k xmm
-//	VPMOVDW.Z zmm k m256
 //	VPMOVDW.Z zmm k ymm
 //
 // Construct and append a VPMOVDW.Z instruction to the active function.
-func (c *Context) VPMOVDW_Z(xyz, k, mxy operand.Op) {
-	c.addinstruction(x86.VPMOVDW_Z(xyz, k, mxy))
+func (c *Context) VPMOVDW_Z(xyz, k, xy operand.Op) {
+	c.addinstruction(x86.VPMOVDW_Z(xyz, k, xy))
 }
 
 // VPMOVDW_Z: Down Convert Packed Doubleword Values to Word Values with Truncation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVDW.Z xmm k m64
 //	VPMOVDW.Z xmm k xmm
-//	VPMOVDW.Z ymm k m128
 //	VPMOVDW.Z ymm k xmm
-//	VPMOVDW.Z zmm k m256
 //	VPMOVDW.Z zmm k ymm
 //
 // Construct and append a VPMOVDW.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVDW_Z(xyz, k, mxy operand.Op) { ctx.VPMOVDW_Z(xyz, k, mxy) }
+func VPMOVDW_Z(xyz, k, xy operand.Op) { ctx.VPMOVDW_Z(xyz, k, xy) }
 
 // VPMOVM2B: Expand Bits of Mask Register to Packed Byte Integers.
 //
@@ -66532,32 +66406,26 @@ func VPMOVQB(ops ...operand.Op) { ctx.VPMOVQB(ops...) }
 //
 // Forms:
 //
-//	VPMOVQB.Z xmm k m16
 //	VPMOVQB.Z xmm k xmm
-//	VPMOVQB.Z ymm k m32
 //	VPMOVQB.Z ymm k xmm
-//	VPMOVQB.Z zmm k m64
 //	VPMOVQB.Z zmm k xmm
 //
 // Construct and append a VPMOVQB.Z instruction to the active function.
-func (c *Context) VPMOVQB_Z(xyz, k, mx operand.Op) {
-	c.addinstruction(x86.VPMOVQB_Z(xyz, k, mx))
+func (c *Context) VPMOVQB_Z(xyz, k, x operand.Op) {
+	c.addinstruction(x86.VPMOVQB_Z(xyz, k, x))
 }
 
 // VPMOVQB_Z: Down Convert Packed Quadword Values to Byte Values with Truncation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVQB.Z xmm k m16
 //	VPMOVQB.Z xmm k xmm
-//	VPMOVQB.Z ymm k m32
 //	VPMOVQB.Z ymm k xmm
-//	VPMOVQB.Z zmm k m64
 //	VPMOVQB.Z zmm k xmm
 //
 // Construct and append a VPMOVQB.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVQB_Z(xyz, k, mx operand.Op) { ctx.VPMOVQB_Z(xyz, k, mx) }
+func VPMOVQB_Z(xyz, k, x operand.Op) { ctx.VPMOVQB_Z(xyz, k, x) }
 
 // VPMOVQD: Down Convert Packed Quadword Values to Doubleword Values with Truncation.
 //
@@ -66606,32 +66474,26 @@ func VPMOVQD(ops ...operand.Op) { ctx.VPMOVQD(ops...) }
 //
 // Forms:
 //
-//	VPMOVQD.Z xmm k m64
 //	VPMOVQD.Z xmm k xmm
-//	VPMOVQD.Z ymm k m128
 //	VPMOVQD.Z ymm k xmm
-//	VPMOVQD.Z zmm k m256
 //	VPMOVQD.Z zmm k ymm
 //
 // Construct and append a VPMOVQD.Z instruction to the active function.
-func (c *Context) VPMOVQD_Z(xyz, k, mxy operand.Op) {
-	c.addinstruction(x86.VPMOVQD_Z(xyz, k, mxy))
+func (c *Context) VPMOVQD_Z(xyz, k, xy operand.Op) {
+	c.addinstruction(x86.VPMOVQD_Z(xyz, k, xy))
 }
 
 // VPMOVQD_Z: Down Convert Packed Quadword Values to Doubleword Values with Truncation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVQD.Z xmm k m64
 //	VPMOVQD.Z xmm k xmm
-//	VPMOVQD.Z ymm k m128
 //	VPMOVQD.Z ymm k xmm
-//	VPMOVQD.Z zmm k m256
 //	VPMOVQD.Z zmm k ymm
 //
 // Construct and append a VPMOVQD.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVQD_Z(xyz, k, mxy operand.Op) { ctx.VPMOVQD_Z(xyz, k, mxy) }
+func VPMOVQD_Z(xyz, k, xy operand.Op) { ctx.VPMOVQD_Z(xyz, k, xy) }
 
 // VPMOVQW: Down Convert Packed Quadword Values to Word Values with Truncation.
 //
@@ -66680,32 +66542,26 @@ func VPMOVQW(ops ...operand.Op) { ctx.VPMOVQW(ops...) }
 //
 // Forms:
 //
-//	VPMOVQW.Z xmm k m32
 //	VPMOVQW.Z xmm k xmm
-//	VPMOVQW.Z ymm k m64
 //	VPMOVQW.Z ymm k xmm
-//	VPMOVQW.Z zmm k m128
 //	VPMOVQW.Z zmm k xmm
 //
 // Construct and append a VPMOVQW.Z instruction to the active function.
-func (c *Context) VPMOVQW_Z(xyz, k, mx operand.Op) {
-	c.addinstruction(x86.VPMOVQW_Z(xyz, k, mx))
+func (c *Context) VPMOVQW_Z(xyz, k, x operand.Op) {
+	c.addinstruction(x86.VPMOVQW_Z(xyz, k, x))
 }
 
 // VPMOVQW_Z: Down Convert Packed Quadword Values to Word Values with Truncation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVQW.Z xmm k m32
 //	VPMOVQW.Z xmm k xmm
-//	VPMOVQW.Z ymm k m64
 //	VPMOVQW.Z ymm k xmm
-//	VPMOVQW.Z zmm k m128
 //	VPMOVQW.Z zmm k xmm
 //
 // Construct and append a VPMOVQW.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVQW_Z(xyz, k, mx operand.Op) { ctx.VPMOVQW_Z(xyz, k, mx) }
+func VPMOVQW_Z(xyz, k, x operand.Op) { ctx.VPMOVQW_Z(xyz, k, x) }
 
 // VPMOVSDB: Down Convert Packed Doubleword Values to Byte Values with Signed Saturation.
 //
@@ -66754,32 +66610,26 @@ func VPMOVSDB(ops ...operand.Op) { ctx.VPMOVSDB(ops...) }
 //
 // Forms:
 //
-//	VPMOVSDB.Z xmm k m32
 //	VPMOVSDB.Z xmm k xmm
-//	VPMOVSDB.Z ymm k m64
 //	VPMOVSDB.Z ymm k xmm
-//	VPMOVSDB.Z zmm k m128
 //	VPMOVSDB.Z zmm k xmm
 //
 // Construct and append a VPMOVSDB.Z instruction to the active function.
-func (c *Context) VPMOVSDB_Z(xyz, k, mx operand.Op) {
-	c.addinstruction(x86.VPMOVSDB_Z(xyz, k, mx))
+func (c *Context) VPMOVSDB_Z(xyz, k, x operand.Op) {
+	c.addinstruction(x86.VPMOVSDB_Z(xyz, k, x))
 }
 
 // VPMOVSDB_Z: Down Convert Packed Doubleword Values to Byte Values with Signed Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVSDB.Z xmm k m32
 //	VPMOVSDB.Z xmm k xmm
-//	VPMOVSDB.Z ymm k m64
 //	VPMOVSDB.Z ymm k xmm
-//	VPMOVSDB.Z zmm k m128
 //	VPMOVSDB.Z zmm k xmm
 //
 // Construct and append a VPMOVSDB.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVSDB_Z(xyz, k, mx operand.Op) { ctx.VPMOVSDB_Z(xyz, k, mx) }
+func VPMOVSDB_Z(xyz, k, x operand.Op) { ctx.VPMOVSDB_Z(xyz, k, x) }
 
 // VPMOVSDW: Down Convert Packed Doubleword Values to Word Values with Signed Saturation.
 //
@@ -66828,32 +66678,26 @@ func VPMOVSDW(ops ...operand.Op) { ctx.VPMOVSDW(ops...) }
 //
 // Forms:
 //
-//	VPMOVSDW.Z xmm k m64
 //	VPMOVSDW.Z xmm k xmm
-//	VPMOVSDW.Z ymm k m128
 //	VPMOVSDW.Z ymm k xmm
-//	VPMOVSDW.Z zmm k m256
 //	VPMOVSDW.Z zmm k ymm
 //
 // Construct and append a VPMOVSDW.Z instruction to the active function.
-func (c *Context) VPMOVSDW_Z(xyz, k, mxy operand.Op) {
-	c.addinstruction(x86.VPMOVSDW_Z(xyz, k, mxy))
+func (c *Context) VPMOVSDW_Z(xyz, k, xy operand.Op) {
+	c.addinstruction(x86.VPMOVSDW_Z(xyz, k, xy))
 }
 
 // VPMOVSDW_Z: Down Convert Packed Doubleword Values to Word Values with Signed Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVSDW.Z xmm k m64
 //	VPMOVSDW.Z xmm k xmm
-//	VPMOVSDW.Z ymm k m128
 //	VPMOVSDW.Z ymm k xmm
-//	VPMOVSDW.Z zmm k m256
 //	VPMOVSDW.Z zmm k ymm
 //
 // Construct and append a VPMOVSDW.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVSDW_Z(xyz, k, mxy operand.Op) { ctx.VPMOVSDW_Z(xyz, k, mxy) }
+func VPMOVSDW_Z(xyz, k, xy operand.Op) { ctx.VPMOVSDW_Z(xyz, k, xy) }
 
 // VPMOVSQB: Down Convert Packed Quadword Values to Byte Values with Signed Saturation.
 //
@@ -66902,32 +66746,26 @@ func VPMOVSQB(ops ...operand.Op) { ctx.VPMOVSQB(ops...) }
 //
 // Forms:
 //
-//	VPMOVSQB.Z xmm k m16
 //	VPMOVSQB.Z xmm k xmm
-//	VPMOVSQB.Z ymm k m32
 //	VPMOVSQB.Z ymm k xmm
-//	VPMOVSQB.Z zmm k m64
 //	VPMOVSQB.Z zmm k xmm
 //
 // Construct and append a VPMOVSQB.Z instruction to the active function.
-func (c *Context) VPMOVSQB_Z(xyz, k, mx operand.Op) {
-	c.addinstruction(x86.VPMOVSQB_Z(xyz, k, mx))
+func (c *Context) VPMOVSQB_Z(xyz, k, x operand.Op) {
+	c.addinstruction(x86.VPMOVSQB_Z(xyz, k, x))
 }
 
 // VPMOVSQB_Z: Down Convert Packed Quadword Values to Byte Values with Signed Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVSQB.Z xmm k m16
 //	VPMOVSQB.Z xmm k xmm
-//	VPMOVSQB.Z ymm k m32
 //	VPMOVSQB.Z ymm k xmm
-//	VPMOVSQB.Z zmm k m64
 //	VPMOVSQB.Z zmm k xmm
 //
 // Construct and append a VPMOVSQB.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVSQB_Z(xyz, k, mx operand.Op) { ctx.VPMOVSQB_Z(xyz, k, mx) }
+func VPMOVSQB_Z(xyz, k, x operand.Op) { ctx.VPMOVSQB_Z(xyz, k, x) }
 
 // VPMOVSQD: Down Convert Packed Quadword Values to Doubleword Values with Signed Saturation.
 //
@@ -66976,32 +66814,26 @@ func VPMOVSQD(ops ...operand.Op) { ctx.VPMOVSQD(ops...) }
 //
 // Forms:
 //
-//	VPMOVSQD.Z xmm k m64
 //	VPMOVSQD.Z xmm k xmm
-//	VPMOVSQD.Z ymm k m128
 //	VPMOVSQD.Z ymm k xmm
-//	VPMOVSQD.Z zmm k m256
 //	VPMOVSQD.Z zmm k ymm
 //
 // Construct and append a VPMOVSQD.Z instruction to the active function.
-func (c *Context) VPMOVSQD_Z(xyz, k, mxy operand.Op) {
-	c.addinstruction(x86.VPMOVSQD_Z(xyz, k, mxy))
+func (c *Context) VPMOVSQD_Z(xyz, k, xy operand.Op) {
+	c.addinstruction(x86.VPMOVSQD_Z(xyz, k, xy))
 }
 
 // VPMOVSQD_Z: Down Convert Packed Quadword Values to Doubleword Values with Signed Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVSQD.Z xmm k m64
 //	VPMOVSQD.Z xmm k xmm
-//	VPMOVSQD.Z ymm k m128
 //	VPMOVSQD.Z ymm k xmm
-//	VPMOVSQD.Z zmm k m256
 //	VPMOVSQD.Z zmm k ymm
 //
 // Construct and append a VPMOVSQD.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVSQD_Z(xyz, k, mxy operand.Op) { ctx.VPMOVSQD_Z(xyz, k, mxy) }
+func VPMOVSQD_Z(xyz, k, xy operand.Op) { ctx.VPMOVSQD_Z(xyz, k, xy) }
 
 // VPMOVSQW: Down Convert Packed Quadword Values to Word Values with Signed Saturation.
 //
@@ -67050,32 +66882,26 @@ func VPMOVSQW(ops ...operand.Op) { ctx.VPMOVSQW(ops...) }
 //
 // Forms:
 //
-//	VPMOVSQW.Z xmm k m32
 //	VPMOVSQW.Z xmm k xmm
-//	VPMOVSQW.Z ymm k m64
 //	VPMOVSQW.Z ymm k xmm
-//	VPMOVSQW.Z zmm k m128
 //	VPMOVSQW.Z zmm k xmm
 //
 // Construct and append a VPMOVSQW.Z instruction to the active function.
-func (c *Context) VPMOVSQW_Z(xyz, k, mx operand.Op) {
-	c.addinstruction(x86.VPMOVSQW_Z(xyz, k, mx))
+func (c *Context) VPMOVSQW_Z(xyz, k, x operand.Op) {
+	c.addinstruction(x86.VPMOVSQW_Z(xyz, k, x))
 }
 
 // VPMOVSQW_Z: Down Convert Packed Quadword Values to Word Values with Signed Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVSQW.Z xmm k m32
 //	VPMOVSQW.Z xmm k xmm
-//	VPMOVSQW.Z ymm k m64
 //	VPMOVSQW.Z ymm k xmm
-//	VPMOVSQW.Z zmm k m128
 //	VPMOVSQW.Z zmm k xmm
 //
 // Construct and append a VPMOVSQW.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVSQW_Z(xyz, k, mx operand.Op) { ctx.VPMOVSQW_Z(xyz, k, mx) }
+func VPMOVSQW_Z(xyz, k, x operand.Op) { ctx.VPMOVSQW_Z(xyz, k, x) }
 
 // VPMOVSWB: Down Convert Packed Word Values to Byte Values with Signed Saturation.
 //
@@ -67124,32 +66950,26 @@ func VPMOVSWB(ops ...operand.Op) { ctx.VPMOVSWB(ops...) }
 //
 // Forms:
 //
-//	VPMOVSWB.Z xmm k m64
 //	VPMOVSWB.Z xmm k xmm
-//	VPMOVSWB.Z ymm k m128
 //	VPMOVSWB.Z ymm k xmm
-//	VPMOVSWB.Z zmm k m256
 //	VPMOVSWB.Z zmm k ymm
 //
 // Construct and append a VPMOVSWB.Z instruction to the active function.
-func (c *Context) VPMOVSWB_Z(xyz, k, mxy operand.Op) {
-	c.addinstruction(x86.VPMOVSWB_Z(xyz, k, mxy))
+func (c *Context) VPMOVSWB_Z(xyz, k, xy operand.Op) {
+	c.addinstruction(x86.VPMOVSWB_Z(xyz, k, xy))
 }
 
 // VPMOVSWB_Z: Down Convert Packed Word Values to Byte Values with Signed Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVSWB.Z xmm k m64
 //	VPMOVSWB.Z xmm k xmm
-//	VPMOVSWB.Z ymm k m128
 //	VPMOVSWB.Z ymm k xmm
-//	VPMOVSWB.Z zmm k m256
 //	VPMOVSWB.Z zmm k ymm
 //
 // Construct and append a VPMOVSWB.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVSWB_Z(xyz, k, mxy operand.Op) { ctx.VPMOVSWB_Z(xyz, k, mxy) }
+func VPMOVSWB_Z(xyz, k, xy operand.Op) { ctx.VPMOVSWB_Z(xyz, k, xy) }
 
 // VPMOVSXBD: Move Packed Byte Integers to Doubleword Integers with Sign Extension.
 //
@@ -67642,32 +67462,26 @@ func VPMOVUSDB(ops ...operand.Op) { ctx.VPMOVUSDB(ops...) }
 //
 // Forms:
 //
-//	VPMOVUSDB.Z xmm k m32
 //	VPMOVUSDB.Z xmm k xmm
-//	VPMOVUSDB.Z ymm k m64
 //	VPMOVUSDB.Z ymm k xmm
-//	VPMOVUSDB.Z zmm k m128
 //	VPMOVUSDB.Z zmm k xmm
 //
 // Construct and append a VPMOVUSDB.Z instruction to the active function.
-func (c *Context) VPMOVUSDB_Z(xyz, k, mx operand.Op) {
-	c.addinstruction(x86.VPMOVUSDB_Z(xyz, k, mx))
+func (c *Context) VPMOVUSDB_Z(xyz, k, x operand.Op) {
+	c.addinstruction(x86.VPMOVUSDB_Z(xyz, k, x))
 }
 
 // VPMOVUSDB_Z: Down Convert Packed Doubleword Values to Byte Values with Unsigned Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVUSDB.Z xmm k m32
 //	VPMOVUSDB.Z xmm k xmm
-//	VPMOVUSDB.Z ymm k m64
 //	VPMOVUSDB.Z ymm k xmm
-//	VPMOVUSDB.Z zmm k m128
 //	VPMOVUSDB.Z zmm k xmm
 //
 // Construct and append a VPMOVUSDB.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVUSDB_Z(xyz, k, mx operand.Op) { ctx.VPMOVUSDB_Z(xyz, k, mx) }
+func VPMOVUSDB_Z(xyz, k, x operand.Op) { ctx.VPMOVUSDB_Z(xyz, k, x) }
 
 // VPMOVUSDW: Down Convert Packed Doubleword Values to Word Values with Unsigned Saturation.
 //
@@ -67716,32 +67530,26 @@ func VPMOVUSDW(ops ...operand.Op) { ctx.VPMOVUSDW(ops...) }
 //
 // Forms:
 //
-//	VPMOVUSDW.Z xmm k m64
 //	VPMOVUSDW.Z xmm k xmm
-//	VPMOVUSDW.Z ymm k m128
 //	VPMOVUSDW.Z ymm k xmm
-//	VPMOVUSDW.Z zmm k m256
 //	VPMOVUSDW.Z zmm k ymm
 //
 // Construct and append a VPMOVUSDW.Z instruction to the active function.
-func (c *Context) VPMOVUSDW_Z(xyz, k, mxy operand.Op) {
-	c.addinstruction(x86.VPMOVUSDW_Z(xyz, k, mxy))
+func (c *Context) VPMOVUSDW_Z(xyz, k, xy operand.Op) {
+	c.addinstruction(x86.VPMOVUSDW_Z(xyz, k, xy))
 }
 
 // VPMOVUSDW_Z: Down Convert Packed Doubleword Values to Word Values with Unsigned Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVUSDW.Z xmm k m64
 //	VPMOVUSDW.Z xmm k xmm
-//	VPMOVUSDW.Z ymm k m128
 //	VPMOVUSDW.Z ymm k xmm
-//	VPMOVUSDW.Z zmm k m256
 //	VPMOVUSDW.Z zmm k ymm
 //
 // Construct and append a VPMOVUSDW.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVUSDW_Z(xyz, k, mxy operand.Op) { ctx.VPMOVUSDW_Z(xyz, k, mxy) }
+func VPMOVUSDW_Z(xyz, k, xy operand.Op) { ctx.VPMOVUSDW_Z(xyz, k, xy) }
 
 // VPMOVUSQB: Down Convert Packed Quadword Values to Byte Values with Unsigned Saturation.
 //
@@ -67790,32 +67598,26 @@ func VPMOVUSQB(ops ...operand.Op) { ctx.VPMOVUSQB(ops...) }
 //
 // Forms:
 //
-//	VPMOVUSQB.Z xmm k m16
 //	VPMOVUSQB.Z xmm k xmm
-//	VPMOVUSQB.Z ymm k m32
 //	VPMOVUSQB.Z ymm k xmm
-//	VPMOVUSQB.Z zmm k m64
 //	VPMOVUSQB.Z zmm k xmm
 //
 // Construct and append a VPMOVUSQB.Z instruction to the active function.
-func (c *Context) VPMOVUSQB_Z(xyz, k, mx operand.Op) {
-	c.addinstruction(x86.VPMOVUSQB_Z(xyz, k, mx))
+func (c *Context) VPMOVUSQB_Z(xyz, k, x operand.Op) {
+	c.addinstruction(x86.VPMOVUSQB_Z(xyz, k, x))
 }
 
 // VPMOVUSQB_Z: Down Convert Packed Quadword Values to Byte Values with Unsigned Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVUSQB.Z xmm k m16
 //	VPMOVUSQB.Z xmm k xmm
-//	VPMOVUSQB.Z ymm k m32
 //	VPMOVUSQB.Z ymm k xmm
-//	VPMOVUSQB.Z zmm k m64
 //	VPMOVUSQB.Z zmm k xmm
 //
 // Construct and append a VPMOVUSQB.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVUSQB_Z(xyz, k, mx operand.Op) { ctx.VPMOVUSQB_Z(xyz, k, mx) }
+func VPMOVUSQB_Z(xyz, k, x operand.Op) { ctx.VPMOVUSQB_Z(xyz, k, x) }
 
 // VPMOVUSQD: Down Convert Packed Quadword Values to Doubleword Values with Unsigned Saturation.
 //
@@ -67864,32 +67666,26 @@ func VPMOVUSQD(ops ...operand.Op) { ctx.VPMOVUSQD(ops...) }
 //
 // Forms:
 //
-//	VPMOVUSQD.Z xmm k m64
 //	VPMOVUSQD.Z xmm k xmm
-//	VPMOVUSQD.Z ymm k m128
 //	VPMOVUSQD.Z ymm k xmm
-//	VPMOVUSQD.Z zmm k m256
 //	VPMOVUSQD.Z zmm k ymm
 //
 // Construct and append a VPMOVUSQD.Z instruction to the active function.
-func (c *Context) VPMOVUSQD_Z(xyz, k, mxy operand.Op) {
-	c.addinstruction(x86.VPMOVUSQD_Z(xyz, k, mxy))
+func (c *Context) VPMOVUSQD_Z(xyz, k, xy operand.Op) {
+	c.addinstruction(x86.VPMOVUSQD_Z(xyz, k, xy))
 }
 
 // VPMOVUSQD_Z: Down Convert Packed Quadword Values to Doubleword Values with Unsigned Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVUSQD.Z xmm k m64
 //	VPMOVUSQD.Z xmm k xmm
-//	VPMOVUSQD.Z ymm k m128
 //	VPMOVUSQD.Z ymm k xmm
-//	VPMOVUSQD.Z zmm k m256
 //	VPMOVUSQD.Z zmm k ymm
 //
 // Construct and append a VPMOVUSQD.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVUSQD_Z(xyz, k, mxy operand.Op) { ctx.VPMOVUSQD_Z(xyz, k, mxy) }
+func VPMOVUSQD_Z(xyz, k, xy operand.Op) { ctx.VPMOVUSQD_Z(xyz, k, xy) }
 
 // VPMOVUSQW: Down Convert Packed Quadword Values to Word Values with Unsigned Saturation.
 //
@@ -67938,32 +67734,26 @@ func VPMOVUSQW(ops ...operand.Op) { ctx.VPMOVUSQW(ops...) }
 //
 // Forms:
 //
-//	VPMOVUSQW.Z xmm k m32
 //	VPMOVUSQW.Z xmm k xmm
-//	VPMOVUSQW.Z ymm k m64
 //	VPMOVUSQW.Z ymm k xmm
-//	VPMOVUSQW.Z zmm k m128
 //	VPMOVUSQW.Z zmm k xmm
 //
 // Construct and append a VPMOVUSQW.Z instruction to the active function.
-func (c *Context) VPMOVUSQW_Z(xyz, k, mx operand.Op) {
-	c.addinstruction(x86.VPMOVUSQW_Z(xyz, k, mx))
+func (c *Context) VPMOVUSQW_Z(xyz, k, x operand.Op) {
+	c.addinstruction(x86.VPMOVUSQW_Z(xyz, k, x))
 }
 
 // VPMOVUSQW_Z: Down Convert Packed Quadword Values to Word Values with Unsigned Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVUSQW.Z xmm k m32
 //	VPMOVUSQW.Z xmm k xmm
-//	VPMOVUSQW.Z ymm k m64
 //	VPMOVUSQW.Z ymm k xmm
-//	VPMOVUSQW.Z zmm k m128
 //	VPMOVUSQW.Z zmm k xmm
 //
 // Construct and append a VPMOVUSQW.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVUSQW_Z(xyz, k, mx operand.Op) { ctx.VPMOVUSQW_Z(xyz, k, mx) }
+func VPMOVUSQW_Z(xyz, k, x operand.Op) { ctx.VPMOVUSQW_Z(xyz, k, x) }
 
 // VPMOVUSWB: Down Convert Packed Word Values to Byte Values with Unsigned Saturation.
 //
@@ -68012,32 +67802,26 @@ func VPMOVUSWB(ops ...operand.Op) { ctx.VPMOVUSWB(ops...) }
 //
 // Forms:
 //
-//	VPMOVUSWB.Z xmm k m64
 //	VPMOVUSWB.Z xmm k xmm
-//	VPMOVUSWB.Z ymm k m128
 //	VPMOVUSWB.Z ymm k xmm
-//	VPMOVUSWB.Z zmm k m256
 //	VPMOVUSWB.Z zmm k ymm
 //
 // Construct and append a VPMOVUSWB.Z instruction to the active function.
-func (c *Context) VPMOVUSWB_Z(xyz, k, mxy operand.Op) {
-	c.addinstruction(x86.VPMOVUSWB_Z(xyz, k, mxy))
+func (c *Context) VPMOVUSWB_Z(xyz, k, xy operand.Op) {
+	c.addinstruction(x86.VPMOVUSWB_Z(xyz, k, xy))
 }
 
 // VPMOVUSWB_Z: Down Convert Packed Word Values to Byte Values with Unsigned Saturation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVUSWB.Z xmm k m64
 //	VPMOVUSWB.Z xmm k xmm
-//	VPMOVUSWB.Z ymm k m128
 //	VPMOVUSWB.Z ymm k xmm
-//	VPMOVUSWB.Z zmm k m256
 //	VPMOVUSWB.Z zmm k ymm
 //
 // Construct and append a VPMOVUSWB.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVUSWB_Z(xyz, k, mxy operand.Op) { ctx.VPMOVUSWB_Z(xyz, k, mxy) }
+func VPMOVUSWB_Z(xyz, k, xy operand.Op) { ctx.VPMOVUSWB_Z(xyz, k, xy) }
 
 // VPMOVW2M: Move Signs of Packed Word Integers to Mask Register.
 //
@@ -68111,32 +67895,26 @@ func VPMOVWB(ops ...operand.Op) { ctx.VPMOVWB(ops...) }
 //
 // Forms:
 //
-//	VPMOVWB.Z xmm k m64
 //	VPMOVWB.Z xmm k xmm
-//	VPMOVWB.Z ymm k m128
 //	VPMOVWB.Z ymm k xmm
-//	VPMOVWB.Z zmm k m256
 //	VPMOVWB.Z zmm k ymm
 //
 // Construct and append a VPMOVWB.Z instruction to the active function.
-func (c *Context) VPMOVWB_Z(xyz, k, mxy operand.Op) {
-	c.addinstruction(x86.VPMOVWB_Z(xyz, k, mxy))
+func (c *Context) VPMOVWB_Z(xyz, k, xy operand.Op) {
+	c.addinstruction(x86.VPMOVWB_Z(xyz, k, xy))
 }
 
 // VPMOVWB_Z: Down Convert Packed Word Values to Byte Values with Truncation (Zeroing Masking).
 //
 // Forms:
 //
-//	VPMOVWB.Z xmm k m64
 //	VPMOVWB.Z xmm k xmm
-//	VPMOVWB.Z ymm k m128
 //	VPMOVWB.Z ymm k xmm
-//	VPMOVWB.Z zmm k m256
 //	VPMOVWB.Z zmm k ymm
 //
 // Construct and append a VPMOVWB.Z instruction to the active function.
 // Operates on the global context.
-func VPMOVWB_Z(xyz, k, mxy operand.Op) { ctx.VPMOVWB_Z(xyz, k, mxy) }
+func VPMOVWB_Z(xyz, k, xy operand.Op) { ctx.VPMOVWB_Z(xyz, k, xy) }
 
 // VPMOVZXBD: Move Packed Byte Integers to Doubleword Integers with Zero Extension.
 //
