@@ -84,3 +84,27 @@ func TestPruneDanglingLabels(t *testing.T) {
 		t.Fatal("expected dangling label to be removed")
 	}
 }
+
+func TestPruneSelfMovesWidths(t *testing.T) {
+	cases := []struct {
+		Name  string
+		Move  func(*build.Context)
+		Prune bool
+	}{
+		{"MOVB", func(ctx *build.Context) { ctx.MOVB(reg.AL, reg.AL) }, true},
+		{"MOVW", func(ctx *build.Context) { ctx.MOVW(reg.AX, reg.AX) }, true},
+		{"MOVL", func(ctx *build.Context) { ctx.MOVL(reg.EAX, reg.EAX) }, false}, // clears the upper half
+		{"MOVQ", func(ctx *build.Context) { ctx.MOVQ(reg.RAX, reg.RAX) }, true},
+	}
+	for _, c := range cases {
+		t.Run(c.Name, func(t *testing.T) {
+			ctx := build.NewContext()
+			ctx.Function("selfmove")
+			c.Move(ctx)
+			fn := BuildFunction(t, ctx, pass.PruneSelfMoves)
+			if pruned := len(fn.Nodes) == 0; pruned != c.Prune {
+				t.Errorf("pruned = %v; expect %v", pruned, c.Prune)
+			}
+		})
+	}
+}

@@ -72,11 +72,12 @@ func PruneDanglingLabels(fn *ir.Function) error {
 	return nil
 }
 
-// PruneSelfMoves removes move instructions from one register to itself.
+// PruneSelfMoves removes move instructions from one register to itself. MOVL is
+// not one of them, since it clears the upper 32 bits of the register.
 func PruneSelfMoves(fn *ir.Function) error {
 	return removeinstructions(fn, func(i *ir.Instruction) bool {
 		switch i.Opcode {
-		case "MOVB", "MOVW", "MOVL", "MOVQ":
+		case "MOVB", "MOVW", "MOVQ":
 		default:
 			return false
 		}

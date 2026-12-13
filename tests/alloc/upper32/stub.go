@@ -4,3 +4,6 @@ package upper32
 
 // Upper32 computes the sum 1+2+...+42.
 func Upper32() uint64
+
+// Truncate computes the sum of y and the low 32 bits of x.
+func Truncate(x uint64, y uint64) uint64
