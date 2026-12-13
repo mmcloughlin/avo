@@ -18,6 +18,7 @@ var Compile = Concat(
 	FunctionPass(CFG),
 	InstructionPass(ZeroExtend32BitOutputs),
 	FunctionPass(Liveness),
+	FunctionPass(VerifyCalls),
 	FunctionPass(AllocateRegisters),
 	FunctionPass(BindRegisters),
 	FunctionPass(VerifyAllocation),
