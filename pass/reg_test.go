@@ -82,6 +82,26 @@ func TestLivenessBasic(t *testing.T) {
 	)
 }
 
+func TestLivenessCancellingInputs(t *testing.T) {
+	cases := []struct {
+		Name   string
+		Build  func(*build.Context)
+		LiveIn []reg.Register
+	}{
+		{"unmasked", func(ctx *build.Context) { ctx.VPSUBB(reg.X1, reg.X1, reg.X2) }, nil},
+		{"merging", func(ctx *build.Context) { ctx.VPSUBB(reg.X1, reg.X1, reg.K1, reg.X2) }, []reg.Register{reg.K1, reg.X2}},
+		{"zeroing", func(ctx *build.Context) { ctx.VPSUBB_Z(reg.X1, reg.X1, reg.K1, reg.X2) }, []reg.Register{reg.K1}},
+	}
+	for _, c := range cases {
+		t.Run(c.Name, func(t *testing.T) {
+			ctx := build.NewContext()
+			ctx.Function("cancel")
+			c.Build(ctx)
+			AssertLiveness(t, ctx, [][]reg.Register{c.LiveIn}, [][]reg.Register{{}})
+		})
+	}
+}
+
 func AssertLiveness(t *testing.T, ctx *build.Context, in, out [][]reg.Register) {
 	t.Helper()
 	fn := ConstructLiveness(t, ctx)
