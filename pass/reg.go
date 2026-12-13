@@ -2,6 +2,8 @@ package pass
 
 import (
 	"errors"
+	"fmt"
+	"slices"
 
 	"github.com/mmcloughlin/avo/gotypes"
 	"github.com/mmcloughlin/avo/ir"
@@ -72,21 +74,38 @@ func Liveness(fn *ir.Function) error {
 	return nil
 }
 
-// AllocateRegisters performs register allocation.
-func AllocateRegisters(fn *ir.Function) error {
-	// Initialize one allocator per kind.
+// allocators returns an allocator for each kind of register in fn.
+func allocators(fn *ir.Function) (map[reg.Kind]*Allocator, error) {
+	all := has32VectorRegisters(fn)
 	as := map[reg.Kind]*Allocator{}
 	for _, i := range fn.Instructions() {
 		for _, r := range i.Registers() {
 			k := r.Kind()
-			if _, found := as[k]; !found {
-				a, err := NewAllocatorForKind(k)
-				if err != nil {
-					return err
-				}
-				as[k] = a
+			if as[k] != nil {
+				continue
 			}
+			f := reg.FamilyOfKind(k)
+			if f == nil {
+				return nil, errors.New("unknown register family")
+			}
+			a, err := NewAllocator(slices.DeleteFunc(f.Registers(), func(r reg.Physical) bool {
+				return !all && needsAVX512(r)
+			}))
+			if err != nil {
+				return nil, err
+			}
+			as[k] = a
 		}
+	}
+	return as, nil
+}
+
+// AllocateRegisters performs register allocation.
+func AllocateRegisters(fn *ir.Function) error {
+	// Initialize one allocator per kind.
+	as, err := allocators(fn)
+	if err != nil {
+		return err
 	}
 
 	// De-prioritize the base pointer register. This can be used as a general
@@ -123,9 +142,12 @@ func AllocateRegisters(fn *ir.Function) error {
 
 	// Execute register allocation.
 	fn.Allocation = reg.NewEmptyAllocation()
-	for _, a := range as {
+	for k, a := range as {
 		al, err := a.Allocate()
 		if err != nil {
+			if k == reg.KindVector && !has32VectorRegisters(fn) {
+				return fmt.Errorf("function %s: %w (vector registers 16 to 31 are not available, as the function uses no AVX-512 instructions)", fn.Name, err)
+			}
 			return err
 		}
 		if err := fn.Allocation.Merge(al); err != nil {
