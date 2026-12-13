@@ -155,6 +155,25 @@ func (c *Context) Instruction(i *ir.Instruction) {
 	c.activefunc().AddInstruction(i)
 }
 
+// AMD64 adds an instruction written as Go amd64 assembly.
+func (c *Context) AMD64(text string, reads, writes []operand.Op) {
+	c.native("amd64", text, reads, writes)
+}
+
+// ARM64 adds an instruction written as Go arm64 assembly.
+func (c *Context) ARM64(text string, reads, writes []operand.Op) {
+	c.native("arm64", text, reads, writes)
+}
+
+func (c *Context) native(arch, text string, reads, writes []operand.Op) {
+	i, err := ir.NewNative(arch, text, reads, writes)
+	if err != nil {
+		c.adderror(err)
+		return
+	}
+	c.Instruction(i)
+}
+
 // Label adds a label to the active function.
 func (c *Context) Label(name string) {
 	c.activefunc().AddLabel(ir.Label(name))

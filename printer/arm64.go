@@ -149,8 +149,9 @@ const (
 	scratchAddr = "R15" // effective-address computation for indexed/RMW operands
 	scratchVal  = "R16" // immediate materialization / RMW value
 
-	// Scratch vector register for lowerings that need one (POPCNT). x86 has
-	// only XMM0-15, which map to V0-V15, so V31 is never allocated.
+	// Scratch vector register for lowerings that need one (POPCNT). X31 would
+	// map to it, so rename refuses X31. Instructions that lower use XMM0-15,
+	// but native ones can name any register, or keep 32 in use at once.
 	scratchVec = "V31"
 )
 
@@ -1078,6 +1079,25 @@ func (p *arm64) emitf(format string, args ...interface{}) {
 	p.clear = false
 }
 
+// native emits an instruction written for arm64. It bypasses emitf and its
+// check of which mnemonics write flags: no analysis knows ir.NativeOpcode, so
+// a later flag consumer aborts generation whether or not this writes them.
+func (p *arm64) native(i *ir.Instruction) {
+	lines, err := i.Native.Format("arm64", i.Operands, func(r reg.Register, v byte) string {
+		name := p.rename(r)
+		if v == 'F' {
+			return "F" + name[1:]
+		}
+		return name
+	})
+	if err != nil {
+		p.AddError(err)
+		return
+	}
+	p.pending = append(p.pending, lines...)
+	p.clear = false
+}
+
 // flush writes the buffered instructions with operands aligned to a common
 // column (width of the widest opcode in the block), like the goasm printer.
 func (p *arm64) flush() {
@@ -1121,7 +1141,12 @@ func rename(r reg.Register) string {
 		panic("arm64: non-physical register reached printer (run pass.Compile first)")
 	case reg.KindVector:
 		if ph, ok := r.(reg.Physical); ok {
-			return fmt.Sprintf("V%d", ph.PhysicalIndex())
+			name := fmt.Sprintf("V%d", ph.PhysicalIndex())
+			if name == scratchVec {
+				panic(fmt.Sprintf("arm64: register %s would be %s, which lowerings overwrite; "+
+					"use another, or keep at most 31 vector registers in use at once", r.Asm(), name))
+			}
+			return name
 		}
 		panic("arm64: non-physical vector register reached printer")
 	case reg.KindPseudo, reg.KindOpmask:
@@ -1471,6 +1496,10 @@ func (p *arm64) lower(i *ir.Instruction, flags, subwordEqNeSafe bool) {
 	ops := i.Operands
 	if i.Opcode == "RET" {
 		p.emitf("RET")
+		return
+	}
+	if i.Native != nil {
+		p.native(i)
 		return
 	}
 	if p.lowerMoveOrLoad(i, ops) {

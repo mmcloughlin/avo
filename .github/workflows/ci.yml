@@ -46,7 +46,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y qemu-user
       - name: Test arm64 lowering under qemu
-        run: CGO_ENABLED=0 GOARCH=arm64 go test -exec=qemu-aarch64 ./tests/arm64lower/
+        run: CGO_ENABLED=0 GOARCH=arm64 go test -exec=qemu-aarch64 ./tests/arm64lower/ ./tests/native/
   coverage:
     needs:
       - test

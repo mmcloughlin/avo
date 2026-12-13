@@ -8,6 +8,7 @@ import (
 	"github.com/mmcloughlin/avo/internal/prnt"
 	"github.com/mmcloughlin/avo/ir"
 	"github.com/mmcloughlin/avo/operand"
+	"github.com/mmcloughlin/avo/reg"
 )
 
 // dot is the pesky unicode dot used in Go assembly.
@@ -128,26 +129,43 @@ func (p *goasm) flush() {
 		return
 	}
 
+	var lines [][2]string // opcode and operands
+	for _, i := range p.instructions {
+		if i.Native != nil {
+			lines = append(lines, p.native(i)...)
+			continue
+		}
+		lines = append(lines, [2]string{i.OpcodeWithSuffixes(), joinOperands(i.Operands)})
+	}
+
 	// Determine instruction width. Instructions with no operands are not
 	// considered in this calculation.
 	width := 0
-	for _, i := range p.instructions {
-		opcode := i.OpcodeWithSuffixes()
-		if len(i.Operands) > 0 && len(opcode) > width {
-			width = len(opcode)
+	for _, l := range lines {
+		if l[1] != "" && len(l[0]) > width {
+			width = len(l[0])
 		}
 	}
 
 	// Output instruction block.
-	for _, i := range p.instructions {
-		if len(i.Operands) > 0 {
-			p.Printf("\t%-*s%s\n", width+1, i.OpcodeWithSuffixes(), joinOperands(i.Operands))
+	for _, l := range lines {
+		if l[1] != "" {
+			p.Printf("\t%-*s%s\n", width+1, l[0], l[1])
 		} else {
-			p.Printf("\t%s\n", i.OpcodeWithSuffixes())
+			p.Printf("\t%s\n", l[0])
 		}
 	}
 
 	p.instructions = nil
+}
+
+// native returns the lines of an instruction written for amd64.
+func (p *goasm) native(i *ir.Instruction) [][2]string {
+	lines, err := i.Native.Format("amd64", i.Operands, func(r reg.Register, _ byte) string { return r.Asm() })
+	if err != nil {
+		p.AddError(err)
+	}
+	return lines
 }
 
 func (p *goasm) ensureclear() {

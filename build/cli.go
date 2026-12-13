@@ -1,6 +1,7 @@
 package build
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -143,6 +144,24 @@ func (f *Flags) Config() *Config {
 	}
 
 	return cfg
+}
+
+// target returns the one GOARCH the flags ask for.
+func (f *Flags) target() (string, error) {
+	if f.arch == "" {
+		if f.arm64.filename == "" {
+			return "amd64", nil
+		}
+		if f.goasm.filename == "" {
+			return "", errors.New("Target needs -arch arm64 rather than -arm64: without -out, avo also writes amd64 assembly to standard output")
+		}
+		return "", errors.New("Target needs one architecture per run; -out and -arm64 ask for two")
+	}
+	arch := strings.TrimSpace(f.arch)
+	if _, ok := archPrinter[arch]; !ok {
+		return "", fmt.Errorf("Target needs one architecture per run (amd64 or arm64), not -arch %q", f.arch)
+	}
+	return arch, nil
 }
 
 // archPasses builds one output pass per GOARCH listed in -arch, deriving the

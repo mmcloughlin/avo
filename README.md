@@ -14,7 +14,7 @@
 * **Register allocation**: write functions with virtual registers and `avo` assigns physical registers for you
 * **Automatically load arguments and store return values**: ensure memory offsets are correct for complex structures
 * **Generation of stub files** to interface with your Go package
-* **arm64 output (experimental)**: `-arch amd64,arm64` also lowers the program to Go arm64 assembly, so one generator serves both architectures
+* **arm64 output (experimental)**: `-arch amd64,arm64` also lowers the program to Go arm64 assembly, so one generator serves both architectures. Where they should differ, run it once for each, test `Target()` and use `ARM64` or `AMD64` to write that architecture's own instructions
 
 For more about `avo`:
 

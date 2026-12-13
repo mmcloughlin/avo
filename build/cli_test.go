@@ -43,3 +43,29 @@ func TestArchFilename(t *testing.T) {
 		t.Errorf("archFilename = %q, want %q", got, want)
 	}
 }
+
+func TestTarget(t *testing.T) {
+	for _, c := range []struct {
+		args []string
+		want string // empty for an error
+	}{
+		{nil, "amd64"},
+		{[]string{"-out", "x.s"}, "amd64"},
+		{[]string{"-arch", "amd64"}, "amd64"},
+		{[]string{"-arch", "arm64"}, "arm64"},
+		{[]string{"-arch", "amd64,arm64"}, ""},
+		{[]string{"-arch", "riscv64"}, ""},
+		{[]string{"-arm64", "x.s"}, ""},
+		{[]string{"-out", "x.s", "-arm64", "y.s"}, ""},
+	} {
+		fs := flag.NewFlagSet("test", flag.ContinueOnError)
+		f := NewFlags(fs)
+		if err := fs.Parse(c.args); err != nil {
+			t.Fatal(err)
+		}
+		got, err := f.target()
+		if got != c.want || (err == nil) != (c.want != "") {
+			t.Errorf("%v: target = %q, %v; want %q", c.args, got, err, c.want)
+		}
+	}
+}
