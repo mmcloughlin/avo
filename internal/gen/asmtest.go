@@ -108,10 +108,10 @@ func (a asmtest) arg(t string, i int) string {
 		"3":     "$3", // <xs:enumeration value="3" />
 		"imm2u": "$3",
 		// <xs:enumeration value="imm4" />
-		"imm8":  fmt.Sprintf("$%d", math.MaxInt8),  // <xs:enumeration value="imm8" />
-		"imm16": fmt.Sprintf("$%d", math.MaxInt16), // <xs:enumeration value="imm16" />
-		"imm32": fmt.Sprintf("$%d", math.MaxInt32), // <xs:enumeration value="imm32" />
-		"imm64": fmt.Sprintf("$%d", math.MaxInt64), // <xs:enumeration value="imm64" />
+		"imm8":  fmt.Sprintf("$%d", math.MaxInt8),         // <xs:enumeration value="imm8" />
+		"imm16": fmt.Sprintf("$%d", math.MaxInt16),        // <xs:enumeration value="imm16" />
+		"imm32": fmt.Sprintf("$%d", math.MaxInt32),        // <xs:enumeration value="imm32" />
+		"imm64": fmt.Sprintf("$%d", int64(math.MaxInt64)), // <xs:enumeration value="imm64" />
 
 		"al":   "AL",                    // <xs:enumeration value="al" />
 		"cl":   "CL",                    // <xs:enumeration value="cl" />
