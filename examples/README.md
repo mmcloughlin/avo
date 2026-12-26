@@ -13,6 +13,7 @@ Features:
 * **[data](data):** Defining `DATA` sections.
 * **[ext](ext):** Interacting with types from external packages.
 * **[pragma](pragma):** Apply compiler directives to generated functions.
+* **[buildtags](buildtags):** Select assembly or a Go fallback with build constraints.
 
 "Real" examples:
 
