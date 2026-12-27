@@ -156,6 +156,9 @@ func Comment(lines ...string) { ctx.Comment(lines...) }
 // Commentf adds a formtted comment line.
 func Commentf(format string, a ...any) { ctx.Commentf(format, a...) }
 
+// InlineComment annotates the immediately preceding instruction.
+func InlineComment(text string) { ctx.InlineComment(text) }
+
 // ConstData builds a static data section containing just the given constant.
 func ConstData(name string, v operand.Constant) operand.Mem { return ctx.ConstData(name, v) }
 

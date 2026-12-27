@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"go/types"
+	"strings"
 
 	"golang.org/x/tools/go/packages"
 
@@ -168,6 +169,24 @@ func (c *Context) Comment(lines ...string) {
 // Commentf adds a formtted comment line.
 func (c *Context) Commentf(format string, a ...any) {
 	c.Comment(fmt.Sprintf(format, a...))
+}
+
+// InlineComment annotates the immediately preceding instruction.
+func (c *Context) InlineComment(text string) {
+	nodes := c.activefunc().Nodes
+	var inst *ir.Instruction
+	if len(nodes) > 0 {
+		inst, _ = nodes[len(nodes)-1].(*ir.Instruction)
+	}
+	if inst == nil {
+		c.adderrormessage("inline comment must follow an instruction")
+		return
+	}
+	if strings.ContainsAny(text, "\r\n") {
+		c.adderrormessage("inline comment must be a single line")
+		return
+	}
+	inst.InlineComment = text
 }
 
 func (c *Context) activefunc() *ir.Function {
