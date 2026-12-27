@@ -141,10 +141,14 @@ func (p *goasm) flush() {
 	// Output instruction block.
 	for _, i := range p.instructions {
 		if len(i.Operands) > 0 {
-			p.Printf("\t%-*s%s\n", width+1, i.OpcodeWithSuffixes(), joinOperands(i.Operands))
+			p.Printf("\t%-*s%s", width+1, i.OpcodeWithSuffixes(), joinOperands(i.Operands))
 		} else {
-			p.Printf("\t%s\n", i.OpcodeWithSuffixes())
+			p.Printf("\t%s", i.OpcodeWithSuffixes())
 		}
+		if i.InlineComment != "" {
+			p.Printf(" // %s", i.InlineComment)
+		}
+		p.NL()
 	}
 
 	p.instructions = nil

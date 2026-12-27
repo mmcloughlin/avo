@@ -40,6 +40,8 @@ type Instruction struct {
 	Suffixes []string
 	Operands []operand.Op
 
+	InlineComment string
+
 	Inputs  []operand.Op
 	Outputs []operand.Op
 
