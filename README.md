@@ -8,6 +8,8 @@
 
 <p align="center">Generate x86 Assembly with Go</p>
 
+<p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a></p>
+
 `avo` makes high-performance Go assembly easier to write, review and maintain. The `avo` package presents a familiar assembly-like interface that simplifies development without sacrificing performance:
 
 * **Use Go control structures** for assembly generation; `avo` programs _are_ Go programs
