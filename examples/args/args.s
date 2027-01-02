@@ -121,3 +121,27 @@ TEXT ·DereferenceFloat32(SB), NOSPLIT, $0-12
 	MOVSS 16(AX), X0
 	MOVSS X0, ret+8(FP)
 	RET
+
+// func EmptyInterfaceType(x interface{}) uintptr
+TEXT ·EmptyInterfaceType(SB), NOSPLIT, $0-24
+	MOVQ x_type+0(FP), AX
+	MOVQ AX, ret+16(FP)
+	RET
+
+// func EmptyInterfaceData(x interface{}) uintptr
+TEXT ·EmptyInterfaceData(SB), NOSPLIT, $0-24
+	MOVQ x_data+8(FP), AX
+	MOVQ AX, ret+16(FP)
+	RET
+
+// func InterfaceItable(x Interface) uintptr
+TEXT ·InterfaceItable(SB), NOSPLIT, $0-24
+	MOVQ x_itable+0(FP), AX
+	MOVQ AX, ret+16(FP)
+	RET
+
+// func InterfaceData(x Interface) uintptr
+TEXT ·InterfaceData(SB), NOSPLIT, $0-24
+	MOVQ x_data+8(FP), AX
+	MOVQ AX, ret+16(FP)
+	RET

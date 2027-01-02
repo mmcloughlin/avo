@@ -22,3 +22,16 @@ type Sub struct {
 	B [3]byte
 	C uint16
 }
+
+// Interface is a non-empty interface type, to demonstrate interface argument access.
+type Interface interface {
+	Method()
+}
+
+// Impl is a concrete type implementing Interface.
+type Impl struct {
+	Value uint64
+}
+
+// Method implements Interface.
+func (*Impl) Method() {}
