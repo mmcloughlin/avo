@@ -39,3 +39,11 @@ func FieldComplex64Imag(s Struct) float32
 func FieldComplex128Real(s Struct) float64
 
 func DereferenceFloat32(s *Struct) float32
+
+func EmptyInterfaceType(x interface{}) uintptr
+
+func EmptyInterfaceData(x interface{}) uintptr
+
+func InterfaceItable(x Interface) uintptr
+
+func InterfaceData(x Interface) uintptr

@@ -103,5 +103,26 @@ func main() {
 	Store(f, ReturnIndex(0))
 
 	RET()
+
+	TEXT("EmptyInterfaceType", NOSPLIT, "func(x interface{}) uintptr")
+	t := Load(Param("x").Type(), GP64())
+	Store(t, ReturnIndex(0))
+	RET()
+
+	TEXT("EmptyInterfaceData", NOSPLIT, "func(x interface{}) uintptr")
+	d := Load(Param("x").Data(), GP64())
+	Store(d, ReturnIndex(0))
+	RET()
+
+	TEXT("InterfaceItable", NOSPLIT, "func(x Interface) uintptr")
+	it := Load(Param("x").Itable(), GP64())
+	Store(it, ReturnIndex(0))
+	RET()
+
+	TEXT("InterfaceData", NOSPLIT, "func(x Interface) uintptr")
+	id := Load(Param("x").Data(), GP64())
+	Store(id, ReturnIndex(0))
+	RET()
+
 	Generate()
 }

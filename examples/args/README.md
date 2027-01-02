@@ -104,6 +104,20 @@ Complex types `complex{64,128}` are actually just pairs of `float{32,64}` values
 	RET()
 ```
 
+## Interfaces
+
+Interface values are two words wide. An empty interface (`interface{}`) holds a type pointer and a data pointer, while a non-empty interface holds an itable pointer and a data pointer. These are accessed with the `Type()`, `Itable()` and `Data()` methods respectively. The following returns the data pointer of an interface argument.
+
+[embedmd]:# (asm.go go /.*TEXT.*EmptyInterfaceData/ /RET.*/)
+```go
+	TEXT("EmptyInterfaceData", NOSPLIT, "func(x interface{}) uintptr")
+	d := Load(Param("x").Data(), GP64())
+	Store(d, ReturnIndex(0))
+	RET()
+```
+
+For an empty interface the generated parameter names are `x_type` and `x_data`; for a non-empty interface they are `x_itable` and `x_data`.
+
 ## Nested Data Structures
 
 The above methods may be composed to reference arbitrarily nested data structures. For example, the following returns `s.Array[2].B[2]`.

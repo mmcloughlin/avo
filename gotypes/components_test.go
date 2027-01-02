@@ -55,11 +55,50 @@ func TestComponentErrors(t *testing.T) {
 		{comp.Base(), "only slices and strings"},
 		{comp.Len(), "only slices and strings"},
 		{comp.Cap(), "only slices have"},
+		{comp.Data(), "only interface types"},
+		{comp.Type(), "only empty interfaces"},
+		{comp.Itable(), "only non-empty interfaces"},
 		{comp.Real(), "only complex"},
 		{comp.Imag(), "only complex"},
 		{comp.Index(42), "not array type"},
 		{comp.Field("a"), "not struct type"},
 		{comp.Dereference(reg.R12), "not pointer type"},
+	}
+	for _, c := range cases {
+		_, err := c.Component.Resolve()
+		if err == nil {
+			t.Fatal("expected error")
+		}
+		if !strings.Contains(err.Error(), c.ErrorSubstring) {
+			t.Fatalf("error message %q; expected substring %q", err.Error(), c.ErrorSubstring)
+		}
+	}
+}
+
+func emptyInterface() *types.Interface {
+	iface := types.NewInterfaceType(nil, nil)
+	iface.Complete()
+	return iface
+}
+
+func nonEmptyInterface() *types.Interface {
+	sig := types.NewSignatureType(nil, nil, nil, nil, nil, false)
+	iface := types.NewInterfaceType([]*types.Func{
+		types.NewFunc(token.NoPos, nil, "M", sig),
+	}, nil)
+	iface.Complete()
+	return iface
+}
+
+func TestInterfaceComponentErrors(t *testing.T) {
+	empty := NewComponent(emptyInterface(), operand.Mem{})
+	nonEmpty := NewComponent(nonEmptyInterface(), operand.Mem{})
+	cases := []struct {
+		Component      Component
+		ErrorSubstring string
+	}{
+		{empty.Itable(), "only non-empty interfaces"},
+		{nonEmpty.Type(), "only empty interfaces"},
 	}
 	for _, c := range cases {
 		_, err := c.Component.Resolve()
@@ -86,6 +125,9 @@ func TestComponentErrorChaining(t *testing.T) {
 		comp.Base(),
 		comp.Len(),
 		comp.Cap(),
+		comp.Data(),
+		comp.Type(),
+		comp.Itable(),
 		comp.Real(),
 		comp.Imag(),
 		comp.Index(42),
@@ -140,6 +182,43 @@ func TestComponentDeconstruction(t *testing.T) {
 			Type:   types.Typ[types.String],
 			Chain:  func(c Component) Component { return c.Len() },
 			Param:  "len",
+			Offset: 8,
+		},
+		{
+			Name:   "empty_interface_type",
+			Type:   emptyInterface(),
+			Chain:  func(c Component) Component { return c.Type() },
+			Param:  "type",
+			Offset: 0,
+		},
+		{
+			Name:   "empty_interface_data",
+			Type:   emptyInterface(),
+			Chain:  func(c Component) Component { return c.Data() },
+			Param:  "data",
+			Offset: 8,
+		},
+		{
+			Name:   "interface_itable",
+			Type:   nonEmptyInterface(),
+			Chain:  func(c Component) Component { return c.Itable() },
+			Param:  "itable",
+			Offset: 0,
+		},
+		{
+			Name:   "interface_data",
+			Type:   nonEmptyInterface(),
+			Chain:  func(c Component) Component { return c.Data() },
+			Param:  "data",
+			Offset: 8,
+		},
+		{
+			Name: "struct_interface_field_data",
+			Type: types.NewStruct([]*types.Var{
+				types.NewField(token.NoPos, nil, "I", emptyInterface(), false),
+			}, nil),
+			Chain:  func(c Component) Component { return c.Field("I").Data() },
+			Param:  "I_data",
 			Offset: 8,
 		},
 		{

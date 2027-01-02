@@ -24,6 +24,8 @@ type Basic struct {
 }
 
 // Component provides access to sub-components of a Go type.
+//
+//nolint:interfacebloat // The interface exposes the layout parts of every Go type.
 type Component interface {
 	// When the component has no further sub-components, Resolve will return a
 	// reference to the components type and memory address. If there was an error
@@ -34,6 +36,9 @@ type Component interface {
 	Base() Component                      // base pointer of a string or slice
 	Len() Component                       // length of a string or slice
 	Cap() Component                       // capacity of a slice
+	Data() Component                      // data pointer of an interface
+	Type() Component                      // type pointer of an empty interface
+	Itable() Component                    // itable pointer of a non-empty interface
 	Real() Component                      // real part of a complex value
 	Imag() Component                      // imaginary part of a complex value
 	Index(int) Component                  // index into an array
@@ -55,6 +60,9 @@ func (c componenterr) Dereference(r reg.Register) Component { return c }
 func (c componenterr) Base() Component                      { return c }
 func (c componenterr) Len() Component                       { return c }
 func (c componenterr) Cap() Component                       { return c }
+func (c componenterr) Data() Component                      { return c }
+func (c componenterr) Type() Component                      { return c }
+func (c componenterr) Itable() Component                    { return c }
 func (c componenterr) Real() Component                      { return c }
 func (c componenterr) Imag() Component                      { return c }
 func (c componenterr) Index(int) Component                  { return c }
@@ -124,6 +132,27 @@ func (c *component) Cap() Component {
 		return errorf("only slices have capacity fields")
 	}
 	return c.sub("_cap", int(slicehdroffsets[2]), types.Typ[types.Int])
+}
+
+func (c *component) Data() Component {
+	if !isinterface(c.typ) {
+		return errorf("only interface types have data pointers")
+	}
+	return c.sub("_data", int(PointerSize), types.Typ[types.Uintptr])
+}
+
+func (c *component) Type() Component {
+	if !isemptyinterface(c.typ) {
+		return errorf("only empty interfaces have type pointers")
+	}
+	return c.sub("_type", 0, types.Typ[types.Uintptr])
+}
+
+func (c *component) Itable() Component {
+	if !isinterface(c.typ) || isemptyinterface(c.typ) {
+		return errorf("only non-empty interfaces have itable pointers")
+	}
+	return c.sub("_itable", 0, types.Typ[types.Uintptr])
 }
 
 func (c *component) Real() Component {
@@ -220,6 +249,16 @@ func isslice(t types.Type) bool {
 func isstring(t types.Type) bool {
 	b, ok := t.Underlying().(*types.Basic)
 	return ok && b.Kind() == types.String
+}
+
+func isinterface(t types.Type) bool {
+	_, ok := t.Underlying().(*types.Interface)
+	return ok
+}
+
+func isemptyinterface(t types.Type) bool {
+	i, ok := t.Underlying().(*types.Interface)
+	return ok && i.Empty()
 }
 
 func iscomplex(t types.Type) bool {

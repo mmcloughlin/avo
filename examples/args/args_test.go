@@ -2,6 +2,7 @@ package args
 
 import (
 	"math"
+	"reflect"
 	"testing"
 	"testing/quick"
 )
@@ -44,5 +45,31 @@ func TestDereferenceFloat32(t *testing.T) {
 	got := DereferenceFloat32(&s)
 	if got != expect {
 		t.Errorf("DereferenceFloat32(%v) = %v; expect %v", s, got, expect)
+	}
+}
+
+func TestInterfaceAccess(t *testing.T) {
+	s := &Struct{Float64: math.Pi}
+	var empty interface{} = s
+	if got, want := EmptyInterfaceData(empty), reflect.ValueOf(s).Pointer(); got != want {
+		t.Errorf("EmptyInterfaceData() = %#x; expect %#x", got, want)
+	}
+	if EmptyInterfaceType(empty) == 0 {
+		t.Error("EmptyInterfaceType() = 0; expect non-zero")
+	}
+	if EmptyInterfaceType(empty) != EmptyInterfaceType(&Struct{}) {
+		t.Error("EmptyInterfaceType() differs for the same dynamic type")
+	}
+	if EmptyInterfaceType(empty) == EmptyInterfaceType(42) {
+		t.Error("EmptyInterfaceType() is the same for different dynamic types")
+	}
+
+	impl := &Impl{Value: 42}
+	var nonEmpty Interface = impl
+	if got, want := InterfaceData(nonEmpty), reflect.ValueOf(impl).Pointer(); got != want {
+		t.Errorf("InterfaceData() = %#x; expect %#x", got, want)
+	}
+	if InterfaceItable(nonEmpty) == 0 {
+		t.Error("InterfaceItable() = 0; expect non-zero")
 	}
 }
