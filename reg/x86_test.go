@@ -86,3 +86,17 @@ func TestAsPreservesVecVirtual(t *testing.T) {
 		}
 	}
 }
+
+func TestPseudoRegisters(t *testing.T) {
+	rs := []Physical{FramePointer, ProgramCounter, StaticBase, StackPointer}
+	for i, r := range rs {
+		if got := LookupID(r.ID(), S0); got != r {
+			t.Errorf("LookupID(%v, S0) = %v; expect %v", r.ID(), got, r)
+		}
+		for _, other := range rs[:i] {
+			if Equal(r, other) {
+				t.Errorf("%s and %s compare equal", r.Asm(), other.Asm())
+			}
+		}
+	}
+}

@@ -39,9 +39,9 @@ func FamilyOfKind(k Kind) *Family {
 // Pseudo registers.
 var (
 	FramePointer   = Pseudo.define(S0, 0, "FP")
-	ProgramCounter = Pseudo.define(S0, 0, "PC")
-	StaticBase     = Pseudo.define(S0, 0, "SB")
-	StackPointer   = Pseudo.define(S0, 0, "SP")
+	ProgramCounter = Pseudo.define(S0, 1, "PC")
+	StaticBase     = Pseudo.define(S0, 2, "SB")
+	StackPointer   = Pseudo.define(S0, 3, "SP")
 )
 
 // GP provides additional methods for general purpose registers.
